@@ -6,6 +6,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and u
 
 ## [Unreleased]
 
+### Changed — public site redesign (2026-12-27)
+
+- New visual system for every public page (`src/app/public.css`, scoped to `.pub`): full-bleed layout, Bodoni Moda and Cormorant Garamond titles, black footer, skip link, accessible mobile menu. The operator area keeps its own styles.
+- Home: opening film slot (poster until a licensed film is supplied), mission split, animated activity relief, Startup Spotlight cover, founders portraits. All previous anchors are kept.
+- State of BIB: activity relief, dark globe with keyboard controls and an equivalent list, terraced cities, ecosystem spheres, tenure strata; the flat map, charts, filters and version selector are kept.
+- Startup Spotlight: cover, featured profile, themes, gallery with filters and Founder Story Live. No funding amount is displayed or modelled; with no approved profile the page shows an honest waiting state.
+- `/fondateurs` is a page again instead of a redirect to `/about#fondateurs`; the anchor remains.
+- Legal pages have an anchored table of contents; their text is unchanged. GeoNames is credited on `/data-sources`.
+
+### Fixed — State of BIB versions (2026-12-27)
+
+- Changing a filter no longer drops the selected `?version`.
+- A published analysis is shown only next to the dataset version it describes.
+
 ### Added — monitoring, analytics and observability (2026-11-25)
 
 - OpenTelemetry through `@vercel/otel` (`src/instrumentation.ts`, service `bib-web`): Next.js and outbound `fetch` spans, one span per measured task, sanitized `server.request_error` logs from `onRequestError`. `OTEL_SDK_DISABLED=true` turns it off.

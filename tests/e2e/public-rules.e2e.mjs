@@ -65,9 +65,23 @@ const run = async () => {
     ok('Événements : page servie', status === 200, status)
     ok('Événements : calendrier Luma embarqué conservé (URL de main, même calendrier)', src === 'https://lu.ma/embed/calendar/cal-aqEzCpUP5LXSBcL/events', src)
   }
-  for (const path of ['/about', '/mission', '/membership', '/resources', '/press', '/contact']) {
+  // Le contenu de ces pages est publié ; seules l'adhésion et Startup Spotlight restent hors index.
+  const noindex = (html) => /<meta[^>]+name="robots"[^>]+noindex/i.test(html)
+  for (const path of ['/about', '/mission', '/resources', '/press', '/contact', '/fondateurs', '/fr/fondateurs/brice', '/es/fondateurs/fadjiah']) {
     const { status, html } = await get(path)
-    ok(`page en préparation ${path} : servie, non indexée`, status === 200 && /<meta[^>]+name="robots"[^>]+noindex/i.test(html), status)
+    ok(`page publiée ${path} : servie et indexable`, status === 200 && !noindex(html), status)
+    ok(`page publiée ${path} : un seul titre principal`, (html.match(/<h1[\s>]/g) || []).length === 1)
+  }
+  for (const path of ['/membership', '/startup-spotlight']) {
+    const { status, html } = await get(path)
+    ok(`page ${path} : servie, non indexée`, status === 200 && noindex(html), status)
+  }
+  {
+    const { html } = await get('/fr/startup-spotlight')
+    const text = visible(html)
+    ok('Startup Spotlight : aucun montant', !/[$€£]\s?\d|\d\s?(?:[$€£]|k€|M€|millions?|USD|EUR)|valorisation|lev[ée]e de fonds/i.test(text))
+    ok('Startup Spotlight : ancres conservées', /id="featured"/.test(html) && /id="live"/.test(html))
+    ok('Startup Spotlight : aucune donnée de test', !/Projet fictif|Données fictives/.test(text))
   }
   for (const r of results) console.log(r.join(' | '))
   const passed = results.filter((r) => r[0] === 'PASS').length

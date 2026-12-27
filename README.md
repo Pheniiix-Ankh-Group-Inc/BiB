@@ -79,8 +79,9 @@ Package manager: **pnpm 10** with `pnpm-lock.yaml`. Runtime: Node.js **24.x** (`
 
 ### Public website
 
-- **Home** is a single landing page with anchored sections: about and founders, activities, commitments, upcoming events, BIB in Action (with published testimonials), a State of BIB teaser (key figures and the five most active cities), the newsletter and a closing call to action. Unverified claims stay hidden (`src/lib/content/claims.ts`, `HOME_SHOW_UNVERIFIED_SECTIONS`).
-- **Pages:** About (`/about`, including the founders section; `/fondateurs` permanently redirects to `/about#fondateurs`, founder profiles stay at `/fondateurs/brice` and `/fondateurs/fadjiah`), Mission, Events, BIB in Action, State of BIB, Startup Spotlight, Resources, Press, Contact, Data sources, and legal pages (`/terms`, `/privacy`, `/cookies`).
+- **Home** keeps its anchored sections: opening film or poster, mission, commitments, the State of BIB activity relief, Startup Spotlight, upcoming events, BIB in Action, founders and the newsletter. Unverified claims stay hidden (`src/lib/content/claims.ts`, `HOME_SHOW_UNVERIFIED_SECTIONS`).
+- **Pages:** About (`/about`, with a founders preview at `#fondateurs`), Founders (`/fondateurs`, profiles at `/fondateurs/brice` and `/fondateurs/fadjiah`), Mission, Events, BIB in Action, State of BIB, Startup Spotlight, Resources, Press, Contact, Membership (not indexed), Data sources, and legal pages (`/terms`, `/privacy`, `/cookies`).
+- **Design:** public styles live in `src/app/public.css` under the `.pub` class; see `docs/DESIGN_PUBLIC.md` and the media inventory in `docs/MEDIAS.md`.
 - **Membership** (`/membership`) is still a placeholder and is excluded from search indexing.
 - **Localization:** State of BIB country names (from ISO codes) and common city exonyms are shown in French and Spanish; Luma's English iCal boilerplate ("Get up-to-date information", "Address", "Hosted by") is parsed and shown in every language with translated labels; the organizer's own free text keeps its language unless a translation is entered in `/admin/evenements`.
 - **404:** unknown public URLs render a localized not-found page with the site header and footer.

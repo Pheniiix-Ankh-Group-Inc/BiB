@@ -1,0 +1,116 @@
+[
+  {
+    "id": "f1",
+    "slug": "projet-fictif-1",
+    "title": "Projet fictif A",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Paiements",
+    "stage": "Prototype",
+    "region": "Afrique de l'Ouest",
+    "city": "Ville test",
+    "country": "Pays test",
+    "publishedAt": "2026-01-10",
+    "media": {
+      "src": "/images/editorial/events-2496.jpg",
+      "width": 2400,
+      "height": 1500,
+      "alt": "Image de test 1",
+      "credit": "Test"
+    },
+    "storyHref": "/en-action/test-recit-1"
+  },
+  {
+    "id": "f2",
+    "slug": "projet-fictif-2",
+    "title": "Projet fictif B",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Identité",
+    "stage": "MVP",
+    "region": "Caraïbes",
+    "city": "Ville test",
+    "country": "Pays test",
+    "publishedAt": "2026-02-10",
+    "media": {
+      "src": "/images/editorial/about-2880.jpg",
+      "width": 2400,
+      "height": 1500,
+      "alt": "Image de test 2",
+      "credit": "Test"
+    },
+    "storyHref": "/en-action/test-recit-2"
+  },
+  {
+    "id": "f3",
+    "slug": "projet-fictif-3",
+    "title": "Projet fictif C",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Paiements",
+    "stage": "Idée",
+    "region": "Amérique du Nord",
+    "city": "Ville test",
+    "country": "Pays test",
+    "publishedAt": "2026-03-10",
+    "media": {
+      "src": "/images/editorial/home-2880.jpg",
+      "width": 2400,
+      "height": 1500,
+      "alt": "Image de test 3",
+      "credit": "Test"
+    },
+    "storyHref": "/en-action/test-recit-3"
+  },
+  {
+    "id": "f4",
+    "slug": "projet-fictif-4",
+    "title": "Projet fictif D",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Culture",
+    "stage": "MVP",
+    "region": "Afrique de l'Est",
+    "city": "Ville test",
+    "country": "Pays test",
+    "publishedAt": "2026-04-10",
+    "media": {
+      "src": "/images/editorial/sob-2720.jpg",
+      "width": 2400,
+      "height": 1500,
+      "alt": "Image de test 4",
+      "credit": "Test"
+    },
+    "storyHref": null
+  },
+  {
+    "id": "f5",
+    "slug": "projet-fictif-5",
+    "title": "Projet fictif E",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Culture",
+    "stage": "Établie",
+    "region": "Caraïbes",
+    "city": null,
+    "country": "Pays test",
+    "publishedAt": "2026-05-10",
+    "media": {
+      "src": "/images/editorial/newsletter-1824.jpg",
+      "width": 2400,
+      "height": 1500,
+      "alt": "Image de test 5",
+      "credit": "Test"
+    },
+    "storyHref": null
+  },
+  {
+    "id": "f6",
+    "slug": "projet-fictif-6",
+    "title": "Projet fictif F",
+    "summary": "Donnée de test locale : cette startup n'existe pas. Le texte occupe deux lignes pour vérifier la mise en page de la galerie.",
+    "sector": "Énergie",
+    "stage": "Prototype",
+    "region": "Afrique de l'Ouest",
+    "city": null,
+    "country": null,
+    "publishedAt": "2026-06-10",
+    "media": null,
+    "storyHref": null
+  }
+]
