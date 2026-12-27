@@ -1295,6 +1295,11 @@
     }
   },
   "DataSources": {
+    "s3Name": "GeoNames",
+    "s3Dataset": "Coordinates of cities and a few territories",
+    "s3Attribution": "Coordinates: GeoNames, under the CC BY 4.0 licence.",
+    "s3Changes": "Limited to the scope, rounded to a hundredth of a degree; names that are ambiguous within a country are left out.",
+    "s3Use": "Placing countries and cities on the State of BIB relief and globe.",
     "metaTitle": "Data, methodology and sources",
     "metaDescription": "Data providers, licences, attribution, methodology and limitations of the State of BIB statistics.",
     "eyebrow": "Legal information",
@@ -1448,6 +1453,11 @@
       }
     },
   "Visuals": {
+    "hero": "A woman focused on her computer, near a window",
+    "mission": "A team of Black professionals talking around a work table",
+    "missionPage": "Two colleagues working together at a screen",
+    "spotlight": "Portrait of an entrepreneur in her workspace",
+    "inAction": "A group of people in conversation at a professional gathering",
     "home": "Afternoon light through a concrete sunscreen, casting geometric shadows on an ivory wall",
     "events": "Sunlit meeting room with rows of chairs before guests arrive",
     "sob": "Aerial view of a coastal city at blue hour, lit streets forming a network",
@@ -1580,6 +1590,218 @@
       "viewEvents": "View BIB events",
       "eventDetails": "See the published event details and registration information.",
       "noConfirmedEvent": "No Founder Story Live event is confirmed in the public calendar yet."
+    }
+  },
+  "Pub": {
+    "common": {
+      "skip": "Skip to content",
+      "pages": "All pages",
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "founders": "Founders",
+      "ambiance": "Mood visual: generated image, not a photo of a BIB event.",
+      "illustration": "Illustrative photo, not a BIB member or event.",
+      "contents": "Contents",
+      "photo": "Photo"
+    },
+    "footer": {
+      "tagline": "The people, stories and data moving blockchain forward, from Africa, the Caribbean and their diasporas.",
+      "community": "Community",
+      "information": "Information"
+    },
+    "home": {
+      "heroTitle": "The future is <em>being built.</em>",
+      "heroLede": "Black in Blockchain brings people together, tells their stories and observes the ecosystem they are growing.",
+      "pause": "Pause video",
+      "play": "Play video",
+      "filmCaption": "Illustrative footage",
+      "builders": "The builders",
+      "buildersText": "Startup Spotlight, founders told one journey at a time",
+      "missionTitle": "A space to build <em>what comes next.</em>",
+      "missionCta": "Discover our mission",
+      "reliefTitle": "The shape of <em>activity</em>",
+      "spotlightTitle": "Beyond the <em>pitch</em>",
+      "spotlightText": "Before the company there is a person, a problem they lived with and a decision to begin. Startup Spotlight gives those journeys the room of a proper story.",
+      "spotlightCta": "Enter Startup Spotlight",
+      "communityTitle": "Meet, <em>then move forward</em>",
+      "communityText": "BIB gatherings are announced here and on Luma, where registration takes place.",
+      "inActionText": "After each gathering, a recap: what was said, who was there, the images cleared for publication.",
+      "inActionCta": "Open BIB in Action",
+      "foundersText": "Two different paths, one shared wish to connect people and document what they build.",
+      "foundersCta": "Meet the founders",
+      "closing": "The next chapter is <em>written together.</em>",
+      "contact": "Write to the team"
+    },
+    "about": {
+      "title": "A collective, a correspondence, <em>a commons.</em>",
+      "spotlightTitle": "Tell the stories",
+      "spotlightText": "Startup Spotlight tells the stories of the founders our editorial team chooses to follow.",
+      "spotlightLink": "See Startup Spotlight",
+      "next": "Keep reading"
+    },
+    "mission": {
+      "actConnect": "See the gatherings",
+      "actShare": "Open the resources",
+      "actHighlight": "Read Startup Spotlight",
+      "nextTitle": "From intention <em>to encounter</em>",
+      "nextText": "The simplest ways to take part in BIB: come to an event, read the data or write to us."
+    },
+    "founders": {
+      "metaDescription": "Fadjiah Collin‑Mazile and Brice Mimifir, who started Black in Blockchain: their shared vision and their paths.",
+      "title": "Two founders. <em>One shared vision.</em>",
+      "lede": "Data on one side, software development on the other. Fadjiah Collin‑Mazile and Brice Mimifir joined their paths to create Black in Blockchain.",
+      "visionTitle": "What brings them together",
+      "discover": "Discover this path",
+      "axesTitle": "Three commitments",
+      "path": "Path",
+      "expertise": "Expertise",
+      "vision": "Vision",
+      "other": "The other founder",
+      "all": "All founders"
+    },
+    "events": {
+      "featured": "Next gathering",
+      "openCalendar": "Go to the calendar",
+      "openLuma": "Open the calendar on Luma",
+      "reset": "Reset filters"
+    },
+    "inAction": {
+      "heroTitle": "What happens <em>when we meet</em>",
+      "latest": "Latest recap",
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "newsletter": "Receive the next stories"
+    },
+    "resources": {
+      "title": "Understand, explore, <em>learn</em>"
+    },
+    "press": {
+      "topics": "Topics to explore",
+      "goStories": "See Startup Spotlight",
+      "goEvents": "See the events",
+      "goData": "See State of BIB",
+      "kit": "Media kit"
+    },
+    "membership": {
+      "waysTitle": "Three ways to take part <em>right now</em>",
+      "note": "There is no online BIB membership yet: no member account and no fee. This page will be completed once the programme is defined.",
+      "eventsText": "Attend a gathering. Registration is on Luma, no BIB account needed.",
+      "newsletterText": "Follow the community's publications and announcements.",
+      "contactText": "Suggest an idea, a talk or a partnership."
+    },
+    "spotlight": {
+      "title": "Beyond <em>the pitch</em>",
+      "ctaBuilders": "Discover the builders",
+      "ctaLive": "See the live sessions",
+      "featuredTitle": "The builders",
+      "featuredEmpty": "The first portrait is in the making",
+      "suggest": "Suggest a story",
+      "whyTitle": "Beyond <em>funding</em>",
+      "visibility": "Visibility",
+      "visibilityText": "Many solid projects stay invisible for want of a well-told story. The Spotlight gives them a careful, reviewed and lasting page.",
+      "voice": "Voice",
+      "voiceText": "Founders speak for themselves. The editorial team checks the facts and publishes with their agreement.",
+      "experience": "Experience",
+      "experienceText": "Obstacles, detours, lessons: what a journey teaches matters as much as what it announces.",
+      "ideasTitle": "Ideas <em>in a network</em>",
+      "ideasThemes": "Six markers guide the editorial team. Choose one to read what it covers.",
+      "ideasSectors": "Each sphere is a sector; its area follows the number of published profiles. Choose one to filter the gallery.",
+      "ideasLabel": "Programme markers",
+      "profiles": "{n, plural, one {# profile} other {# profiles}}",
+      "galleryTitle": "Find <em>the builders</em>",
+      "galleryEmpty": "The gallery will open with the first approved portrait. Nothing is shown before the founders agree and the facts are checked.",
+      "search": "Search",
+      "sector": "Sector",
+      "region": "Region",
+      "stage": "Stage",
+      "all": "All",
+      "sort": "Sort",
+      "sorts": {
+        "editorial": "Editorial selection",
+        "az": "A to Z",
+        "recent": "Most recent"
+      },
+      "reset": "Reset",
+      "none": "No profile matches these criteria.",
+      "save": "Keep {name} for this visit",
+      "saved": "Remove {name} from kept profiles",
+      "read": "Discover",
+      "fixture": "Fictional development data: none of these startups exist.",
+      "nextTitle": "A journey <em>worth telling?</em>",
+      "nextText": "BIB chooses its portraits directly. You can point us to a journey by email; this is not an application."
+    },
+    "sob": {
+      "latest": "Latest published version",
+      "choose": "Version shown",
+      "view": "View",
+      "archive": "You are viewing an archived version.",
+      "backLatest": "Back to the latest version",
+      "publishedOn": "Published on",
+      "archiveMissing": "This version does not exist or can no longer be viewed.",
+      "deltasTitle": "Change since the previous version",
+      "indicator": "Indicator",
+      "previous": "Before",
+      "current": "Current",
+      "difference": "Difference",
+      "metrics": {
+        "devs_active_28d": "Active developers (28 days)",
+        "ecosystems": "Ecosystems",
+        "countries": "Countries",
+        "cities": "Cities",
+        "commits_lifetime": "Cumulative commits"
+      },
+      "kinds": {
+        "added": "added",
+        "removed": "removed",
+        "changed": "changed"
+      },
+      "trendScope": "All published versions, whichever version is shown.",
+      "trendAxis": "The vertical axis starts at {n}, not zero.",
+      "table": "See the values as a table",
+      "relief": {
+        "title": "The relief <em>of activity</em>",
+        "text": "Each summit is a country, set at its geographic position. Its height is proportional to the published value; the tallest sets the scale.",
+        "note": "Between summits, the slope is a visual guide, not a measurement.",
+        "label": "Relief of activity by country: {metric}",
+        "scale": "Maximum height: {value}",
+        "empty": "The published values do not allow this relief to be built.",
+        "country": "Country"
+      },
+      "globe": {
+        "label": "Globe: {what}. Drag to rotate, or use the arrow keys.",
+        "layer": "Show",
+        "countries": "Countries",
+        "cities": "Cities",
+        "play": "Resume rotation",
+        "pause": "Stop rotation",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "reset": "Recentre",
+        "west": "Rotate west",
+        "east": "Rotate east",
+        "legend": "The area of each point is proportional to its value.",
+        "pick": "Choose a point or a row in the list.",
+        "asOf": "Data as of {date}",
+        "unplaced": "Position unavailable: shown in the list only.",
+        "citiesNote": "Cities always show developers active over 28 days: the source gives no other measure by city.",
+        "countriesNote": "The region and metric chosen in the filter bar apply to countries.",
+        "flat": "The same data, flat",
+        "none": "No country matches this filter.",
+        "more": "See all countries"
+      },
+      "citiesScope": "Overall ranking of the snapshot: region, metric and period filters do not apply here.",
+      "eco": {
+        "label": "Ecosystems by number of recent developers",
+        "note": "The area of each sphere follows its number of developers. One developer can count in several groups: values do not add up, and closeness between spheres shows no link.",
+        "names": "Names are shown exactly as the source provides them.",
+        "devs": "{n} developers"
+      },
+      "strata": {
+        "title": "Breakdown by tenure, {month}",
+        "note": "The thickness of each stratum is proportional to its share. Tenure starts at the first tracked commit: it measures neither age nor professional experience."
+      },
+      "newsletter": "Receive the next versions"
     }
   }
 }

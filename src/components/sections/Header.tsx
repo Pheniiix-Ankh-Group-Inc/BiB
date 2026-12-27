@@ -1,11 +1,11 @@
 "use client"
-import { useEffect, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { LanguageSwitch } from "@/components/sections/LanguageSwitch"
 import { Link, usePathname } from "@/i18n/navigation"
-import { routing } from "@/i18n/routing"
 
-// Landing page : les trois premières entrées font défiler l'accueil jusqu'à
-// leur section ; State of BIB reste une page à part entière.
+// Sur l'accueil, trois entrées font défiler la page jusqu'à leur section
+// (ancres historiques). Ailleurs, elles ouvrent directement la page complète.
 const NAV = [
   { key: "about", href: "/#a-propos", section: "a-propos" },
   { key: "events", href: "/#evenements", section: "evenements" },
@@ -13,6 +13,8 @@ const NAV = [
   { key: "inAction", href: "/#en-action", section: "en-action" },
   { key: "stateOfBib", href: "/state_of_bib", section: null },
 ] as const
+
+const FULL_PAGES: Partial<Record<(typeof NAV)[number]["key"], string>> = { about: "/about", events: "/evenements", inAction: "/en-action" }
 
 /** Section de l'accueil actuellement à l'écran (pour souligner l'entrée du menu). */
 function useActiveSection(enabled: boolean) {
@@ -35,28 +37,61 @@ function useActiveSection(enabled: boolean) {
 /** En-tête du site public : menu principal, langues FR/EN/ES, abonnement. */
 export function Header() {
   const t = useTranslations("Site.nav")
-  const locale = useLocale()
+  const p = useTranslations("Pub")
+  const pages = useTranslations("Site.pages.items")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const burger = useRef<HTMLButtonElement>(null)
 
   const close = () => setOpen(false)
+  const isHome = pathname === "/"
+  const active = useActiveSection(isHome)
 
-  const active = useActiveSection(pathname === "/")
-  const currentOf = (item: (typeof NAV)[number]) =>
-    item.section ? (active === item.section ? "location" : undefined) : pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined
+  const hrefOf = (item: (typeof NAV)[number]) => (isHome ? item.href : (FULL_PAGES[item.key] ?? item.href))
+  const currentOf = (item: (typeof NAV)[number]) => {
+    if (isHome) return item.section && active === item.section ? "location" : undefined
+    const page = hrefOf(item)
+    return pathname === page || pathname.startsWith(`${page}/`) ? "page" : undefined
+  }
 
-  const languages = (
-    <div className="ed-lang" role="group" aria-label={t("language")}>
-      {routing.locales.map((l) => (
-        <Link key={l} href={pathname} locale={l} aria-current={l === locale ? "true" : undefined} hrefLang={l}>
-          {l.toUpperCase()}
-        </Link>
-      ))}
-    </div>
-  )
+  // Menu mobile : fermeture par Échap, focus retenu dans l'en-tête, page figée.
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    const previous = root.style.overflow
+    root.style.overflow = "hidden"
+    const wide = window.matchMedia("(min-width: 1101px)")
+    const onWide = () => wide.matches && setOpen(false)
+    wide.addEventListener("change", onWide)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false)
+        burger.current?.focus()
+        return
+      }
+      if (e.key !== "Tab" || !header.current) return
+      const items = [...header.current.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.offsetParent !== null || el.getClientRects().length > 0)
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      root.style.overflow = previous
+      wide.removeEventListener("change", onWide)
+      document.removeEventListener("keydown", onKey)
+    }
+  }, [open])
 
   return (
-    <header className="ed-header">
+    <header ref={header} className="ed-header">
       <div className="ed-header-inner">
         <Link href="/" className="ed-logo">
           Black <em>in</em> Blockchain
@@ -64,20 +99,21 @@ export function Header() {
 
         <nav className="ed-nav" aria-label={t("main")}>
           {NAV.map((item) => (
-            <Link key={item.key} href={item.href} aria-current={currentOf(item)}>
+            <Link key={item.key} href={hrefOf(item)} aria-current={currentOf(item)}>
               {t(item.key)}
             </Link>
           ))}
         </nav>
 
         <div className="ed-header-tools">
-          {languages}
+          <LanguageSwitch />
           <Link href="/#newsletter" className="ed-btn ed-btn-dark">
             {t("subscribe")}
           </Link>
         </div>
 
         <button
+          ref={burger}
           type="button"
           className="ed-burger"
           aria-label={open ? t("close") : t("open")}
@@ -93,11 +129,20 @@ export function Header() {
 
       <nav id="ed-mobile-menu" className={`ed-mobile${open ? " open" : ""}`} aria-label={t("main")} hidden={!open}>
         {NAV.map((item) => (
-          <Link key={item.key} href={item.href} className="ed-mobile-link" onClick={close} aria-current={currentOf(item)}>
+          <Link key={item.key} href={hrefOf(item)} className="ed-mobile-link" onClick={close} aria-current={currentOf(item)}>
             {t(item.key)}
           </Link>
         ))}
-        {languages}
+        <div className="bx-mobile-more" role="group" aria-label={p("common.pages")}>
+          {isHome && <Link href="/about" onClick={close}>{t("about")}</Link>}
+          {isHome && <Link href="/evenements" onClick={close}>{t("events")}</Link>}
+          {isHome && <Link href="/en-action" onClick={close}>{t("inAction")}</Link>}
+          <Link href="/fondateurs" onClick={close}>{p("common.founders")}</Link>
+          <Link href="/mission" onClick={close}>{pages("mission.title")}</Link>
+          <Link href="/resources" onClick={close}>{pages("resources.title")}</Link>
+          <Link href="/contact" onClick={close}>{pages("contact.title")}</Link>
+        </div>
+        <LanguageSwitch onSwitch={close} />
         <Link href="/#newsletter" className="ed-btn ed-btn-dark" onClick={close}>
           {t("subscribeLong")}
         </Link>

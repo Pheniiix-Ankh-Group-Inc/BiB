@@ -1295,6 +1295,11 @@
     }
   },
   "DataSources": {
+    "s3Name": "GeoNames",
+    "s3Dataset": "Coordenadas de ciudades y de algunos territorios",
+    "s3Attribution": "Coordenadas: GeoNames, con licencia CC BY 4.0.",
+    "s3Changes": "Limitado al perímetro, redondeado a la centésima de grado; se descartan los nombres ambiguos dentro de un mismo país.",
+    "s3Use": "Situar los países y las ciudades en el relieve y el globo de State of BIB.",
     "metaTitle": "Datos, metodología y fuentes",
     "metaDescription": "Proveedores de datos, licencias, atribución, metodología y límites de las estadísticas de State of BIB.",
     "eyebrow": "Información legal",
@@ -1448,6 +1453,11 @@
       }
     },
   "Visuals": {
+    "hero": "Una mujer concentrada ante su ordenador, junto a una ventana",
+    "mission": "Un equipo de profesionales negros conversa en torno a una mesa de trabajo",
+    "missionPage": "Dos colegas trabajan juntos ante una pantalla",
+    "spotlight": "Retrato de una emprendedora en su espacio de trabajo",
+    "inAction": "Un grupo de personas conversando en un encuentro profesional",
     "home": "Luz de la tarde a través de una celosía de hormigón, con sombras geométricas sobre un muro marfil",
     "events": "Sala de encuentro iluminada, con sillas alineadas antes de la llegada de los invitados",
     "sob": "Vista aérea de una ciudad costera a la hora azul, con calles iluminadas que forman una red",
@@ -1580,6 +1590,218 @@
       "viewEvents": "Ver eventos de BIB",
       "eventDetails": "Consulta los detalles del evento publicado y cómo registrarte.",
       "noConfirmedEvent": "Todavía no hay ningún evento Founder Story Live confirmado en el calendario público."
+    }
+  },
+  "Pub": {
+    "common": {
+      "skip": "Ir al contenido",
+      "pages": "Todas las páginas",
+      "breadcrumb": "Ruta de navegación",
+      "home": "Inicio",
+      "founders": "Fundadores",
+      "ambiance": "Visual de ambiente: imagen generada, no es una foto de un evento BIB.",
+      "illustration": "Foto ilustrativa, sin relación con un miembro o evento de BIB.",
+      "contents": "Índice",
+      "photo": "Foto"
+    },
+    "footer": {
+      "tagline": "Las personas, las historias y los datos que hacen avanzar la blockchain, desde África, el Caribe y sus diásporas.",
+      "community": "Comunidad",
+      "information": "Información"
+    },
+    "home": {
+      "heroTitle": "El futuro se <em>construye.</em>",
+      "heroLede": "Black in Blockchain reúne a personas, cuenta sus historias y observa el ecosistema que hacen crecer.",
+      "pause": "Pausar el vídeo",
+      "play": "Reproducir el vídeo",
+      "filmCaption": "Imágenes ilustrativas",
+      "builders": "Quienes construyen",
+      "buildersText": "Startup Spotlight, fundadores contados una trayectoria a la vez",
+      "missionTitle": "Un espacio para construir <em>lo que sigue.</em>",
+      "missionCta": "Descubrir nuestra misión",
+      "reliefTitle": "El relieve de <em>la actividad</em>",
+      "spotlightTitle": "Más allá del <em>pitch</em>",
+      "spotlightText": "Antes de la empresa hay una persona, un problema vivido y la decisión de empezar. Startup Spotlight da a esas trayectorias el espacio de un verdadero relato.",
+      "spotlightCta": "Entrar en Startup Spotlight",
+      "communityTitle": "Encontrarse <em>y avanzar</em>",
+      "communityText": "Los encuentros BIB se anuncian aquí y en Luma, donde se realiza la inscripción.",
+      "inActionText": "Después de cada encuentro, una retrospectiva: lo que se dijo, quién estuvo, las imágenes autorizadas.",
+      "inActionCta": "Abrir BIB en acción",
+      "foundersText": "Dos trayectorias distintas, un mismo deseo de conectar a las personas y documentar lo que construyen.",
+      "foundersCta": "Conocer a los fundadores",
+      "closing": "Lo que sigue se escribe <em>en común.</em>",
+      "contact": "Escribir al equipo"
+    },
+    "about": {
+      "title": "Un colectivo, una correspondencia, <em>un bien común.</em>",
+      "spotlightTitle": "Contar las trayectorias",
+      "spotlightText": "Startup Spotlight relata las trayectorias de los fundadores que elige el equipo editorial.",
+      "spotlightLink": "Ver Startup Spotlight",
+      "next": "Seguir leyendo"
+    },
+    "mission": {
+      "actConnect": "Ver los encuentros",
+      "actShare": "Abrir los recursos",
+      "actHighlight": "Leer Startup Spotlight",
+      "nextTitle": "De la intención <em>al encuentro</em>",
+      "nextText": "Las formas más sencillas de participar en BIB: venir a un evento, leer los datos o escribirnos."
+    },
+    "founders": {
+      "metaDescription": "Fadjiah Collin‑Mazile y Brice Mimifir, en el origen de Black in Blockchain: su visión común y sus trayectorias.",
+      "title": "Dos fundadores. <em>Una visión común.</em>",
+      "lede": "Los datos por un lado, el desarrollo de software por el otro. Fadjiah Collin‑Mazile y Brice Mimifir unieron sus trayectorias para crear Black in Blockchain.",
+      "visionTitle": "Lo que los une",
+      "discover": "Descubrir su trayectoria",
+      "axesTitle": "Tres ejes de compromiso",
+      "path": "Trayectoria",
+      "expertise": "Experiencia",
+      "vision": "Visión",
+      "other": "La otra trayectoria",
+      "all": "Todos los fundadores"
+    },
+    "events": {
+      "featured": "Próxima cita",
+      "openCalendar": "Ir al calendario",
+      "openLuma": "Abrir el calendario en Luma",
+      "reset": "Restablecer filtros"
+    },
+    "inAction": {
+      "heroTitle": "Lo que ocurre <em>cuando nos encontramos</em>",
+      "latest": "Última retrospectiva",
+      "close": "Cerrar",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "newsletter": "Recibir los próximos relatos"
+    },
+    "resources": {
+      "title": "Comprender, explorar, <em>aprender</em>"
+    },
+    "press": {
+      "topics": "Temas por explorar",
+      "goStories": "Ver Startup Spotlight",
+      "goEvents": "Ver los eventos",
+      "goData": "Ver State of BIB",
+      "kit": "Kit de prensa"
+    },
+    "membership": {
+      "waysTitle": "Tres formas de participar <em>desde ahora</em>",
+      "note": "Todavía no existe una adhesión en línea a BIB: ni cuenta de miembro ni cuota. Esta página se completará cuando el programa esté definido.",
+      "eventsText": "Asistir a un encuentro. La inscripción se hace en Luma, sin cuenta BIB.",
+      "newsletterText": "Seguir las publicaciones y los anuncios de la comunidad.",
+      "contactText": "Proponer una idea, una intervención o una colaboración."
+    },
+    "spotlight": {
+      "title": "Más allá <em>del pitch</em>",
+      "ctaBuilders": "Descubrir a quienes construyen",
+      "ctaLive": "Ver las sesiones en vivo",
+      "featuredTitle": "Quienes construyen",
+      "featuredEmpty": "El primer retrato está en preparación",
+      "suggest": "Proponer un testimonio",
+      "whyTitle": "Más allá de la <em>financiación</em>",
+      "visibility": "Visibilidad",
+      "visibilityText": "Muchos proyectos sólidos siguen siendo invisibles por falta de un relato bien contado. El Spotlight les da una página cuidada, revisada y duradera.",
+      "voice": "Voz",
+      "voiceText": "Los fundadores hablan en su propio nombre. El equipo editorial verifica los hechos y publica con su acuerdo.",
+      "experience": "Experiencia",
+      "experienceText": "Obstáculos, desvíos, aprendizajes: lo que enseña una trayectoria importa tanto como lo que anuncia.",
+      "ideasTitle": "Ideas <em>en red</em>",
+      "ideasThemes": "Seis referencias guían la mirada del equipo editorial. Elija una para leer qué abarca.",
+      "ideasSectors": "Cada esfera es un sector; su superficie sigue el número de perfiles publicados. Elija una para filtrar la galería.",
+      "ideasLabel": "Referencias del programa",
+      "profiles": "{n, plural, one {# perfil} other {# perfiles}}",
+      "galleryTitle": "Al encuentro de <em>quienes construyen</em>",
+      "galleryEmpty": "La galería se abrirá con el primer retrato validado. No se muestra nada antes del acuerdo de los fundadores y la verificación de los datos.",
+      "search": "Buscar",
+      "sector": "Sector",
+      "region": "Región",
+      "stage": "Etapa",
+      "all": "Todos",
+      "sort": "Ordenar",
+      "sorts": {
+        "editorial": "Selección editorial",
+        "az": "De la A a la Z",
+        "recent": "Más recientes"
+      },
+      "reset": "Restablecer",
+      "none": "Ningún perfil coincide con estos criterios.",
+      "save": "Guardar {name} para esta visita",
+      "saved": "Quitar {name} de los perfiles guardados",
+      "read": "Descubrir",
+      "fixture": "Datos ficticios de desarrollo: ninguna de estas startups existe.",
+      "nextTitle": "¿Una trayectoria <em>que contar?</em>",
+      "nextText": "BIB elige sus retratos directamente. Puede señalarnos una trayectoria por correo; no equivale a una candidatura."
+    },
+    "sob": {
+      "latest": "Última versión publicada",
+      "choose": "Versión consultada",
+      "view": "Consultar",
+      "archive": "Está consultando una versión archivada.",
+      "backLatest": "Volver a la última versión",
+      "publishedOn": "Publicada el",
+      "archiveMissing": "Esta versión no existe o ya no se puede consultar.",
+      "deltasTitle": "Cambios desde la versión anterior",
+      "indicator": "Indicador",
+      "previous": "Antes",
+      "current": "Actual",
+      "difference": "Diferencia",
+      "metrics": {
+        "devs_active_28d": "Desarrolladores activos (28 días)",
+        "ecosystems": "Ecosistemas",
+        "countries": "Países",
+        "cities": "Ciudades",
+        "commits_lifetime": "Commits acumulados"
+      },
+      "kinds": {
+        "added": "añadido",
+        "removed": "retirado",
+        "changed": "modificado"
+      },
+      "trendScope": "Todas las versiones publicadas, sea cual sea la versión consultada.",
+      "trendAxis": "El eje vertical empieza en {n}, no en cero.",
+      "table": "Ver los valores en tabla",
+      "relief": {
+        "title": "El relieve <em>de la actividad</em>",
+        "text": "Cada cima es un país, situado en su posición geográfica. Su altura es proporcional al valor publicado; la más alta fija la escala.",
+        "note": "Entre las cimas, la pendiente es una guía visual, no una medida.",
+        "label": "Relieve de la actividad por país: {metric}",
+        "scale": "Altura máxima: {value}",
+        "empty": "Los valores publicados no permiten construir este relieve.",
+        "country": "País"
+      },
+      "globe": {
+        "label": "Globo: {what}. Arrastre para girar, o use las flechas del teclado.",
+        "layer": "Mostrar",
+        "countries": "Países",
+        "cities": "Ciudades",
+        "play": "Reanudar la rotación",
+        "pause": "Detener la rotación",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "reset": "Centrar",
+        "west": "Girar al oeste",
+        "east": "Girar al este",
+        "legend": "La superficie de cada punto es proporcional al valor.",
+        "pick": "Elija un punto o una fila de la lista.",
+        "asOf": "Datos al {date}",
+        "unplaced": "Posición no disponible: visible solo en la lista.",
+        "citiesNote": "Las ciudades muestran siempre los desarrolladores activos en 28 días: la fuente no ofrece otra medida por ciudad.",
+        "countriesNote": "La región y la métrica elegidas en la barra de filtros se aplican a los países.",
+        "flat": "Los mismos datos en plano",
+        "none": "Ningún país coincide con este filtro.",
+        "more": "Ver todos los países"
+      },
+      "citiesScope": "Clasificación general de la instantánea: los filtros de región, métrica y período no se aplican aquí.",
+      "eco": {
+        "label": "Ecosistemas por número de desarrolladores recientes",
+        "note": "La superficie de cada esfera sigue el número de desarrolladores. Una persona puede contar en varios conjuntos: los valores no se suman, y la cercanía entre esferas no indica ningún vínculo.",
+        "names": "Los nombres se muestran tal como los facilita la fuente.",
+        "devs": "{n} desarrolladores"
+      },
+      "strata": {
+        "title": "Distribución por antigüedad, {month}",
+        "note": "El grosor de cada estrato es proporcional a su parte. La antigüedad parte del primer commit registrado: no mide ni la edad ni la experiencia profesional."
+      },
+      "newsletter": "Recibir las próximas versiones"
     }
   }
 }
