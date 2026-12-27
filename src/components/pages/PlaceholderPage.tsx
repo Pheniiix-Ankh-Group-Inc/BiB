@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
+import { Arrow } from "@/components/editorial/Arrow"
+import { PageOpen, at } from "@/components/editorial/layout"
 
 export const PLACEHOLDER_PAGES = ["about", "mission", "membership", "resources", "press", "contact"] as const
 export type PlaceholderKey = (typeof PLACEHOLDER_PAGES)[number]
@@ -15,37 +17,42 @@ export async function placeholderMetadata(locale: string, page: PlaceholderKey):
 }
 
 /**
- * Page dont le contenu n'est pas encore fourni : titre, chapeau et mention
- * « en préparation ». Aucun contenu n'est inventé ; à remplacer quand les
- * textes seront validés.
+ * Page dont le programme n'est pas encore défini : ce qui existe réellement
+ * pour participer, et une mention claire de ce qui n'existe pas. Aucune
+ * inscription ni adhésion n'est simulée.
  */
 export async function PlaceholderPage({ locale, page }: { locale: string; page: PlaceholderKey }) {
   setRequestLocale(locale)
-  const t = await getTranslations({ locale, namespace: "Site.pages" })
-  const nav = await getTranslations({ locale, namespace: "Site.nav" })
-  const footer = await getTranslations({ locale, namespace: "Site.footer" })
+  const [t, m, nav, footer] = await Promise.all([
+    getTranslations({ locale, namespace: "Site.pages" }),
+    getTranslations({ locale, namespace: "Pub.membership" }),
+    getTranslations({ locale, namespace: "Site.nav" }),
+    getTranslations({ locale, namespace: "Site.footer" }),
+  ])
+  const ways = [
+    { href: "/evenements", title: nav("events"), text: m("eventsText") },
+    { href: "/#newsletter", title: footer("newsletter"), text: m("newsletterText") },
+    { href: "/contact", title: t("items.contact.title"), text: m("contactText") },
+  ]
 
   return (
     <main>
-      <section className="ed-wrap" style={{ paddingTop: "7rem", paddingBottom: "5rem" }}>
-        <div className="ed-stack" style={{ maxWidth: "52rem", gap: "1.5rem" }}>
-          <span className="ed-pill" style={{ alignSelf: "flex-start" }}>{t("draft")}</span>
-          <h1 className="ed-h1">{t(`items.${page}.title`)}</h1>
-          <p className="ed-lede">{t(`items.${page}.lede`)}</p>
-          <p className="ed-note">{t("note")}</p>
-        </div>
-      </section>
-
-      <section className="ed-section ed-section-white">
-        <div className="ed-wrap ed-stack" style={{ gap: "1.25rem" }}>
-          <h2 className="ed-eyebrow">{t("meanwhile")}</h2>
-          <div className="ed-row" style={{ gap: "0.75rem" }}>
-            <Link href="/about" className="ed-btn ed-btn-line">{nav("about")}</Link>
-            <Link href="/evenements" className="ed-btn ed-btn-line">{nav("events")}</Link>
-            <Link href="/state_of_bib" className="ed-btn ed-btn-line">{nav("stateOfBib")}</Link>
-            <Link href="/#newsletter" className="ed-btn ed-btn-dark">{footer("newsletter")}</Link>
-          </div>
-        </div>
+      <PageOpen title={t(`items.${page}.title`)} lede={t(`items.${page}.lede`)}>
+        <p className="bx-note">{m("note")}</p>
+      </PageOpen>
+      <section className="bx-paper bx-wrap bx-sec bx-grid" aria-labelledby="ways">
+        <h2 id="ways" className="bx-h2 bx-h2-md" style={at("1 / span 4")} dangerouslySetInnerHTML={{ __html: m.raw("waysTitle") as string }} />
+        <ul className="bx-rows" style={at("6 / span 7")}>
+          {ways.map((w) => (
+            <li key={w.href}>
+              <Link href={w.href} className="bx-row">
+                <h3 className="bx-h3">{w.title}</h3>
+                <span className="bx-body">{w.text}</span>
+                <span className="bx-link" aria-hidden="true"><Arrow /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   )

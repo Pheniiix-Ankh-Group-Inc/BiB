@@ -105,6 +105,22 @@ export function serializeFilters(f: SobFilters): URLSearchParams {
   return p
 }
 
+/** Paramètres d'URL gérés par l'explorateur ; tous les autres (dont « version ») sont conservés. */
+const FILTER_PARAMS = ["region", "metric", "country", "compare", "eco", "from", "to", "sort", "cohorts", "cmode"] as const
+
+/** Fusionne les filtres dans la requête existante sans perdre les autres paramètres. */
+export function mergeFilterParams(search: string | URLSearchParams, f: SobFilters): URLSearchParams {
+  const out = new URLSearchParams(search)
+  for (const k of FILTER_PARAMS) out.delete(k)
+  for (const [k, v] of serializeFilters(f)) out.set(k, v)
+  return out
+}
+
+/** Filtres présents dans la requête, à recopier dans le formulaire de choix de version. */
+export function filterParams(params: Record<string, string | string[] | undefined>): [string, string][] {
+  return FILTER_PARAMS.flatMap((k) => (typeof params[k] === "string" ? [[k, params[k] as string] as [string, string]] : []))
+}
+
 export function inRegion(c: SobCountry, region: Region): boolean {
   return region === "all" || c.region === region
 }

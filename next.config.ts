@@ -12,7 +12,7 @@ const supabaseHost = (() => {
 const nextConfig: NextConfig = {
   // BIB does not use the next-intl useExtracted message extractor.
   // Alias its request config directly so next-intl/plugin need not load
-  // @parcel/watcher (unpatched picomatch CVE-2026-112366).
+  // @parcel/watcher, which is removed from the dependencies.
   turbopack: {
     resolveAlias: { "next-intl/config": "./src/i18n/request.ts" },
   },

@@ -224,16 +224,20 @@ export async function runSobInsightsCycle(locales: ("fr" | "en" | "es")[] = ["fr
   return report
 }
 
-/** Insight publié pour la version courante et la langue (affichage public). */
-export async function getPublishedInsight(locale: string): Promise<{ content: InsightContent; sources: { as_of_date: string }[] } | null> {
+/**
+ * Insight publié pour une langue et une version données (version courante par
+ * défaut). Une analyse n'est jamais montrée en regard des chiffres d'une autre
+ * version que celle qu'elle décrit.
+ */
+export async function getPublishedInsight(locale: string, version?: string): Promise<{ content: InsightContent; sources: { as_of_date: string }[] } | null> {
   // Lecture serveur (clé de service) : aucune lecture anonyme des analyses.
   if (!isSupabaseAdminConfigured()) return null
-  const { data } = await getAdminClient()
+  const query = getAdminClient()
     .from("sob_insights")
-    .select("content, sources, dataset_versions!inner(is_current)")
+    .select("content, sources, dataset_versions!inner(is_current, provider_version)")
     .eq("status", "published")
     .eq("locale", locale)
-    .eq("dataset_versions.is_current", true)
+  const { data } = await (version ? query.eq("dataset_versions.provider_version", version) : query.eq("dataset_versions.is_current", true))
     .order("published_at", { ascending: false })
     .limit(1)
     .maybeSingle()

@@ -79,8 +79,9 @@ Package manager: **pnpm 10** with `pnpm-lock.yaml`. Runtime: Node.js **24.x** (`
 
 ### Public website
 
-- **Home** is a single landing page with anchored sections: about and founders, activities, commitments, upcoming events, BIB in Action (with published testimonials), a State of BIB teaser (key figures and the five most active cities), the newsletter and a closing call to action. Unverified claims stay hidden (`src/lib/content/claims.ts`, `HOME_SHOW_UNVERIFIED_SECTIONS`).
-- **Pages:** About (`/about`, including the founders section; `/fondateurs` permanently redirects to `/about#fondateurs`, founder profiles stay at `/fondateurs/brice` and `/fondateurs/fadjiah`), Mission, Events, BIB in Action, State of BIB, Startup Spotlight, Resources, Press, Contact, Data sources, and legal pages (`/terms`, `/privacy`, `/cookies`).
+- **Home** keeps its anchored sections: opening film or poster, mission, commitments, the State of BIB activity relief, Startup Spotlight, upcoming events, BIB in Action, founders and the newsletter. Unverified claims stay hidden (`src/lib/content/claims.ts`, `HOME_SHOW_UNVERIFIED_SECTIONS`).
+- **Pages:** About (`/about`, with a founders preview at `#fondateurs`), Founders (`/fondateurs`, profiles at `/fondateurs/brice` and `/fondateurs/fadjiah`), Mission, Events, BIB in Action, State of BIB, Startup Spotlight, Resources, Press, Contact, Membership (not indexed), Data sources, and legal pages (`/terms`, `/privacy`, `/cookies`).
+- **Design:** public styles live in `src/app/public.css` under the `.pub` class; see `docs/DESIGN_PUBLIC.md` and the media inventory in `docs/MEDIAS.md`.
 - **Membership** (`/membership`) is still a placeholder and is excluded from search indexing.
 - **Localization:** State of BIB country names (from ISO codes) and common city exonyms are shown in French and Spanish; Luma's English iCal boilerplate ("Get up-to-date information", "Address", "Hosted by") is parsed and shown in every language with translated labels; the organizer's own free text keeps its language unless a translation is entered in `/admin/evenements`.
 - **404:** unknown public URLs render a localized not-found page with the site header and footer.
@@ -258,7 +259,7 @@ The previously inspected `akori` project is dedicated to BIB. Do not reuse a dat
 
 ### Migrations
 
-Fifteen migrations are recorded as applied on `akori` (November 24, 2026), including the State of BIB historical deltas and the privileged-RPC hardening of November 22. Applied migrations must **never be rewritten or replayed**. Migration 0010 is a separately operated legacy cleanup script, not a regular `db push` migration.
+Seventeen migrations are recorded as applied on `akori` (November 26, 2026), including the State of BIB historical deltas and the privileged-RPC hardening of November 22. Applied migrations must **never be rewritten or replayed**. Migration 0010 is a separately operated legacy cleanup script, not a regular `db push` migration; `supabase/migrations/` keeps a comment-only history marker for it. `20261125000100_bib_cron_runs` and `20261126000100_bib_fk_indexes_policy_consolidation` were applied on November 26, 2026 with owner approval — see [Phase 5 report](docs/PHASE5_STABILIZATION.md#3-migrations).
 
 | No. | Name | Purpose |
 | --- | --- | --- |
@@ -271,7 +272,7 @@ Fifteen migrations are recorded as applied on `akori` (November 24, 2026), inclu
 | 0007 | `sob_governance` | Private candidates, checksum validation |
 | 0008 | `newsletter_integrity` | Atomic FR/EN pair, immutable approved editions |
 | 0009 | `security_hardening` | `SECURITY INVOKER` views, column permissions, indexes |
-| 0010 | `legacy_koriventure_cleanup` | Separate cleanup script in `supabase/ops/akori/sql/` |
+| 0010 | `legacy_koriventure_cleanup` | Separate cleanup script in `supabase/ops/akori/sql/`; comment-only history marker in `supabase/migrations/` |
 | 0011 | `bib_v2_automation` | Automation modes, Luma ingestion, publication RPC |
 | 0012 | `bib_finalisation` | Private buckets, anonymous access restrictions, atomic Luma lock |
 | 0013 | `sob_full_auto` | `auto` mode, publishing lock, quarantine, verification |
@@ -366,6 +367,7 @@ Tracked in the November 24, 2026 site audit: legal pages to rewrite (privacy pol
 
 | Document | Coverage |
 | --- | --- |
+| [Phase 5 stabilisation](docs/PHASE5_STABILIZATION.md) | Audit report: fixes, migrations, security, automations, variables, tests, conditions before production |
 | [V2 Target Architecture](docs/V2_ARCHITECTURE_CIBLE.md) | Luma, State of BIB, newsletter, administration |
 | [State of BIB Automation](docs/SOB_AUTOMATION.md) | Pipeline, limits, retries, activation |
 | [Deployment Guide](docs/DEPLOYMENT.md) | Environments, rollout steps, variable matrix |
@@ -376,6 +378,8 @@ Tracked in the November 24, 2026 site audit: legal pages to rewrite (privacy pol
 | [Editorial Workflows](docs/EDITORIAL_WORKFLOWS.md) | Editorial procedures |
 | [Supabase Migration Plan](docs/SUPABASE_MIGRATION_PLAN.md) | Migration sequencing and history |
 | [Releasing](docs/RELEASING.md) | Versions, tags and GitHub releases |
+| [Public design](docs/DESIGN_PUBLIC.md) | Public visual system, scenes and components |
+| [Media inventory](docs/MEDIAS.md) | Images in use, rights, photographic direction, media still needed |
 | [Monitoring](docs/MONITORING.md) | Analytics, Speed Insights, OpenTelemetry, scheduled-job supervision, alerts, quotas |
 | [Pre-production Readiness](docs/audits/BIB_PREPROD_READINESS.md) | Historical pre-production report (November 2026) |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |

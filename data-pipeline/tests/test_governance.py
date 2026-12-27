@@ -108,6 +108,16 @@ class DecisionTest(unittest.TestCase):
         rows.append({"provider_version": "v2-r2", "status": "published", "source_fingerprint": "c" * 64})
         self.assertEqual(cv.decide("v2", self.FP, rows)[1], "v2-r3")
 
+    def test_forced_build_of_a_published_version_makes_a_revision(self):
+        old = {"provider_version": "v2", "status": "published", "source_fingerprint": self.FP, "pipeline_version": "2026.11.3"}
+        # Sans lancement forcé, une version publiée n'est jamais reconstruite.
+        self.assertFalse(cv.decide("v2", self.FP, [old])[0])
+        self.assertEqual(cv.forced_version("v2", "v2", [old]), "v2-r2")
+        self.assertEqual(cv.forced_version("v2", "v2", [{**old, "pipeline_version": cv.PIPELINE_VERSION}]), "v2")
+        done = {**old, "provider_version": "v2-r2", "pipeline_version": cv.PIPELINE_VERSION}
+        self.assertEqual(cv.forced_version("v2", "v2", [old, done]), "v2")
+        self.assertEqual(cv.forced_version("v2", "v2", [{**old, "status": "blocked"}]), "v2")
+
     def test_known_correction_is_not_rebuilt(self):
         rows = [{"provider_version": "v2", "status": "superseded", "source_fingerprint": "b" * 64},
                 {"provider_version": "v2-r2", "status": "validated", "source_fingerprint": self.FP}]

@@ -13,6 +13,8 @@ import re
 import sys
 from pathlib import Path
 
+from ecosystem_rules import is_technical
+
 REQUIRED = (
     "meta.json",
     "headline.json",
@@ -29,6 +31,13 @@ ISO3_RE = re.compile(r"^[A-Z]{3}$")
 
 def _is_count(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def _excludes_technical_ecosystems(meta) -> bool:
+    """Vrai pour les lots produits depuis la version 2026.12.1 du pipeline (les
+    versions antérieures, figées, contiennent des regroupements techniques)."""
+    parts = str((meta or {}).get("pipeline_version") or "").split(".")
+    return all(p.isdigit() for p in parts) and tuple(map(int, parts)) >= (2026, 12, 1)
 
 
 def validate_output_dir(directory: Path) -> list[str]:
@@ -100,6 +109,11 @@ def validate_output_dir(directory: Path) -> list[str]:
             errors.append(f"{name}: months au format AAAA-MM requis")
         elif months != sorted(months):
             errors.append(f"{name}: months non triés")
+
+    if _excludes_technical_ecosystems(data["meta.json"]):
+        for e in data["ecosystem_mix.json"].get("ecosystems") or []:
+            if is_technical(e.get("name")):
+                errors.append(f"ecosystem_mix.json: regroupement technique publié comme écosystème ({e.get('name')})")
 
     return errors
 

@@ -1,0 +1,13 @@
+{
+  "description": "Regroupements techniques de la source qui ne sont pas des écosystèmes. Règle commune au pipeline (data-pipeline/ecosystem_rules.py) et au site (src/lib/sob/ecosystems.ts). Expressions régulières simples (RE2 et JavaScript), sans tenir compte de la casse.",
+  "technical_name_patterns": [
+    "^\\s*$",
+    "^\\[",
+    "^__",
+    "^cohort_",
+    "\\bcohort\\b",
+    "\\.(json|csv|parquet)$",
+    "\\bits candidates\\b",
+    "^all (web3|crypto|blockchain)\\b"
+  ]
+}

@@ -3,6 +3,7 @@ import { intlLocale, pickLocalized, pickTranslation } from "@/lib/content/locale
 import type { PublicTestimonial, StoryRecord } from "@/lib/stories/types"
 import type { MediaView } from "./types"
 import { Gallery } from "./Gallery"
+import { at } from "@/components/editorial/layout"
 
 const LANG_NAMES: Record<string, string> = { fr: "français", en: "English", es: "español" }
 
@@ -26,6 +27,7 @@ export async function StoryDetail({
   eventLink?: React.ReactNode
 }) {
   const t = await getTranslations({ locale, namespace: "InAction" })
+  const x = await getTranslations({ locale, namespace: "Pub.inAction" })
   const tr = pickTranslation(story.story_translations, locale)
   const video = story.featured_video_id ? media[story.featured_video_id] : undefined
   const cover = story.cover_media_id ? media[story.cover_media_id] : undefined
@@ -36,22 +38,22 @@ export async function StoryDetail({
 
   return (
     <main>
-      <section className="ed-wrap" style={{ paddingTop: "4rem", paddingBottom: "3rem" }}>
+      <section className="bx-open">
         {backLink && <div style={{ marginBottom: "2rem" }}>{backLink}</div>}
-        <div className="ed-stack" style={{ maxWidth: "52rem", gap: "1rem" }}>
+        <div className="ed-stack" style={{ maxWidth: "72rem", gap: "1.25rem" }}>
           {story.occurred_on && (
             <p className="ed-eyebrow">
               {new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${story.occurred_on}T00:00:00Z`))}
             </p>
           )}
-          <h1 className="ed-h1">{tr?.value.title ?? story.slug}</h1>
+          <h1 className="bx-h1 bx-h1-md">{tr?.value.title ?? story.slug}</h1>
           {tr?.value.summary && <p className="ed-lede">{tr.value.summary}</p>}
           {eventLink}
           {tr?.isFallback && <p className="ed-muted">{t("translationFallback", { language: LANG_NAMES[tr.shownLocale] ?? tr.shownLocale })}</p>}
         </div>
       </section>
 
-      <section className="ed-wrap" style={{ paddingBottom: "4rem" }}>
+      <section className={video ? "bx-wrap" : undefined}>
         {video ? (
           <figure className="ed-figure">
             <video
@@ -70,9 +72,9 @@ export async function StoryDetail({
           </figure>
         ) : (
           cover && (
-            <figure className="ed-figure">
+            <figure className="bx-wide">
               {/* eslint-disable-next-line @next/next/no-img-element -- fichiers Supabase Storage */}
-              <img src={cover.url} alt={cover.alt} loading="lazy" />
+              <img src={cover.url} alt={cover.alt} fetchPriority="high" />
               {cover.credit && <figcaption>{t("credit")} : {cover.credit}</figcaption>}
             </figure>
           )
@@ -80,8 +82,8 @@ export async function StoryDetail({
       </section>
 
       {tr?.value.body && (
-        <section className="ed-wrap-narrow" style={{ paddingBottom: "5rem" }}>
-          <div className="ed-prose" style={{ whiteSpace: "pre-line" }}>{tr.value.body}</div>
+        <section className="bx-wrap bx-sec bx-grid">
+          <div className="ed-prose bx-article" style={{ whiteSpace: "pre-line", ...at("4 / span 7") }}>{tr.value.body}</div>
         </section>
       )}
 
@@ -89,7 +91,7 @@ export async function StoryDetail({
         <section className="ed-section ed-section-white" aria-labelledby="gallery-title">
           <div className="ed-wrap">
             <h2 id="gallery-title" className="ed-h2" style={{ marginBottom: "1.75rem" }}>{t("gallery")}</h2>
-            <Gallery items={gallery} closeLabel="×" />
+            <Gallery items={gallery} labels={{ close: x("close"), previous: x("previous"), next: x("next") }} />
           </div>
         </section>
       )}
@@ -101,7 +103,7 @@ export async function StoryDetail({
             <div className="ed-grid">
               {testimonials.map((q) => (
                 <figure key={q.id} className="ed-testimonial">
-                  <blockquote lang={q.locale}>« {q.quote} »</blockquote>
+                  <blockquote lang={q.locale}>{q.quote}</blockquote>
                   <figcaption>{q.author_name}{q.author_role ? ` · ${q.author_role}` : ""}</figcaption>
                 </figure>
               ))}

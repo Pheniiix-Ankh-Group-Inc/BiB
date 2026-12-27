@@ -1,21 +1,15 @@
-# Exception de risque temporaire — GHSA-fc5q-39xc-vjpf (picomatch).
-# Dépendances de développement ESLint uniquement; expiration 2026-12-17.
-# La CI refuse cette exception après échéance OU si picomatch devient prod.
-# Les autres vulnérabilités restent bloquantes. Suivi : GitHub issue #37.
-# Ne PAS ajouter d'autres exceptions sans revue sécurité explicite.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
-
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
 
 # Correctifs de sécurité de dépendances transitives (voir docs/IMPLEMENTATION_REPORT.md).
 # BIB does not use next-intl's useExtracted message extractor.
-# Remove its watcher to eliminate unpatched production picomatch CVE-2026-112366.
+# Its watcher is removed: unused, and it would add picomatch to production.
 overrides:
-  "@typescript-eslint/typescript-estree>minimatch": "^11.0.1"
+  "@typescript-eslint/typescript-estree>minimatch": "^11.0.10"
+  cross-spawn: "^7.1.2"
+  "semver@6": "^6.3.2"
+  "semver@7": "^7.8.6"
   "next-intl@4.15.1>@parcel/watcher": "-"
   ws: ">=8.21.0 <9"
   browserslist: "^4.28.7"

@@ -158,3 +158,9 @@ Le test réseau réel GitHub Actions [run #44194922073](https://github.com/Pheni
 Le workflow `refresh-data.yml` prend maintenant en charge `SUPABASE_SERVICE_ROLE_KEY` lorsqu'aucune clé `SUPABASE_SECRET_KEY` n'est déclarée. La véritable URL de l'API REST Supabase provient de `SUPABASE_URL` ou, si absent, de l'URL HTTPS du projet BIB unique. La chaîne PostgreSQL `SUPABASE_DATABASE_URL` n'est **jamais** substituée à cette URL.
 
 Le rafraîchissement web exige toujours `BIB_CRON_SECRET` : configurer ce GitHub Environment secret avec la même valeur que le `CRON_SECRET` de Vercel Production.
+
+## Corriger une version déjà publiée
+
+Une version publiée est figée. Quand le pipeline change (`pipeline_version.py`), la même version de la source n'est pas reconstruite automatiquement. Pour publier la correction : GitHub → Actions → « refresh-data » → *Run workflow* → `force_build`. Le résultat est publié comme une révision (`<version>-r2`), et la version d'origine reste consultable.
+
+Depuis `2026.12.1`, les regroupements techniques de la source (`data/ecosystem-rules.json`) sont écartés du classement et du nombre d'écosystèmes : ce nombre peut donc baisser sans que l'activité ait changé.

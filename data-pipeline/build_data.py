@@ -37,6 +37,7 @@ import duckdb
 import requests
 
 from validate import consistency_anomalies, validate_output_dir
+from ecosystem_rules import register_public_ecosystems
 from history import archive_current
 from country_scope import (
     SCOPE_ISO_A3,
@@ -238,6 +239,7 @@ def query_headline(con, country_map: list) -> dict:
         SELECT count(DISTINCT eda.ecosystem_id) AS n
         FROM eco_dev_activities eda
         JOIN scoped_devs sd USING (developer_id)
+        JOIN public_ecosystems e ON e.id = eda.ecosystem_id
     """).fetchone()[0]
 
     cities = con.execute("""
@@ -388,10 +390,10 @@ def query_ecosystem_mix(con, axis: list, top_n: int = 8, months: int = 48) -> di
                count(DISTINCT eda.developer_id) AS devs_recent
         FROM eco_dev_activities eda
         JOIN scoped_devs sd USING (developer_id)
-        JOIN ecosystems e ON e.id = eda.ecosystem_id, max_day
+        JOIN public_ecosystems e ON e.id = eda.ecosystem_id, max_day
         WHERE eda.day >= max_day.d - INTERVAL 28 DAY
         GROUP BY e.id, e.name
-        ORDER BY devs_recent DESC
+        ORDER BY devs_recent DESC, e.id
         LIMIT {top_n}
     """).df()
 
@@ -532,6 +534,9 @@ OUTPUT_FILES = (
 def compute_all(con) -> tuple:
     """Tous les indicateurs à partir d'une connexion dont le périmètre est
     enregistré (register_scope). Séparé de main() pour être testable hors ligne."""
+    dropped = register_public_ecosystems(con)
+    print(f"→ {dropped} technical groupings excluded from ecosystems")
+
     print("→ running country-map query…")
     country_map = query_country_map(con)
 

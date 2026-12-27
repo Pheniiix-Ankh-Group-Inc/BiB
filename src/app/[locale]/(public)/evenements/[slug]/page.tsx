@@ -7,6 +7,7 @@ import { eventText } from "@/lib/events/text"
 import { publicMediaUrl } from "@/lib/supabase/public"
 import { EventDetail } from "@/components/events/EventDetail"
 import { getPublishedStories } from "@/lib/stories/queries"
+import { at } from "@/components/editorial/layout"
 import { pickTranslation } from "@/lib/content/locales"
 
 export const revalidate = 300
@@ -42,17 +43,15 @@ export default async function EventPage({ params }: Props) {
       backLink={<Link href="/evenements" className="ed-link">← {t("back")}</Link>}
       related={
         retros.length > 0 ? (
-          <section className="ed-section ed-section-white" aria-labelledby="ev-retros">
-            <div className="ed-wrap ed-stack" style={{ gap: "1rem" }}>
-              <h2 id="ev-retros" className="ed-h2">{s("retrospective")}</h2>
-              <ul className="ed-list-rows">
+          <section className="bx-paper bx-wrap bx-sec bx-grid" aria-labelledby="ev-retros">
+              <h2 id="ev-retros" className="bx-h2 bx-h2-md" style={at("1 / span 4")}>{s("retrospective")}</h2>
+              <ul className="bx-rows" style={at("5 / span 8")}>
                 {retros.map((st) => (
                   <li key={st.id}>
-                    <Link href={`/en-action/${st.slug}`} className="ed-link">{pickTranslation(st.story_translations, locale)?.value.title ?? st.slug} →</Link>
+                    <Link href={`/en-action/${st.slug}`} className="bx-row"><span className="bx-h3">{pickTranslation(st.story_translations, locale)?.value.title ?? st.slug}</span></Link>
                   </li>
                 ))}
               </ul>
-            </div>
           </section>
         ) : null
       }

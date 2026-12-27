@@ -3,15 +3,24 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
 import { getPublishedEvents } from "@/lib/events/queries"
 import { eventText } from "@/lib/events/text"
+import { normalizeLumaUrl } from "@/lib/luma"
 import { formatSpotlightDate, selectSpotlightEvent } from "@/lib/events/spotlight"
-import "./startup-spotlight.css"
+import { getSpotlightProfiles } from "@/lib/spotlight/profiles"
+import { firstVisual } from "@/lib/editorial/visuals"
+import { EditorialImage, visualCaption } from "@/components/ui/EditorialImage"
+import { Arrow } from "@/components/editorial/Arrow"
+import { at } from "@/components/editorial/layout"
+import { SpotlightExplorer } from "@/components/spotlight/SpotlightExplorer"
+import { SpotlightFeatured } from "@/components/spotlight/SpotlightFeatured"
+import { SpotlightThemes } from "@/components/spotlight/SpotlightThemes"
+import Image from "next/image"
 
 export const revalidate = 300
 
 type Props = { params: Promise<{ locale: string }> }
 
 const PILLARS = ["p1", "p2", "p3"] as const
-const PRINCIPLES = ["i1", "i2", "i3", "i4", "i5", "i6"] as const
+const REASONS = ["visibility", "voice", "experience"] as const
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
@@ -20,114 +29,155 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t("title"),
     description: t("description"),
     openGraph: { title: t("title"), description: t("description"), type: "website" },
-    // Contenu encore composé d'emplacements fictifs : à ne pas indexer.
+    // Aucun portrait publié : page exclue de l'indexation, comme avant la refonte.
     robots: { index: false, follow: false },
   }
 }
 
 /**
- * Startup Spotlight — page d'entrée du programme éditorial (maquette « Direction A · Portrait »).
- * Contenu statique : les emplacements entre crochets sont ceux de la maquette.
+ * Startup Spotlight : couverture, portrait vedette, raisons d'être, idées en
+ * réseau, galerie, récits, Founder Story Live et newsletter. Sans profil
+ * publié, chaque section montre un état d'attente réel. Aucun montant, nulle part.
  */
 export default async function StartupSpotlightPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
-  const t = await getTranslations({ locale, namespace: "Spotlight" })
-  const { events } = await getPublishedEvents()
+  const [t, p, c, e] = await Promise.all([
+    getTranslations({ locale, namespace: "Spotlight" }),
+    getTranslations({ locale, namespace: "Pub.spotlight" }),
+    getTranslations({ locale, namespace: "Pub.home" }),
+    getTranslations({ locale, namespace: "Events" }),
+  ])
+  const [{ events }, { profiles, fixture }] = await Promise.all([getPublishedEvents(), getSpotlightProfiles()])
   const spotlightEvent = selectSpotlightEvent(events, locale)
   const eventDate = spotlightEvent ? formatSpotlightDate(spotlightEvent, locale) : null
+  const luma = spotlightEvent ? normalizeLumaUrl(spotlightEvent.luma_url) : null
+  const cover = profiles.find((x) => x.media)?.media ?? null
+  const visual = firstVisual("spotlight", "about")
 
   return (
-    <main className="sp">
-      {/* A. Hero éditorial */}
-      <section aria-labelledby="sp-hero">
-        <div className="sp-hero">
-          <div className="sp-hero-copy">
-            <div className="sp-hero-main">
-              <p className="sp-eyebrow">{t("hero.eyebrow")}</p>
-              <h1 id="sp-hero" className="sp-title">{t("hero.title")} <em>{t("hero.titleEm")}</em></h1>
-              <p className="sp-tagline">{t("hero.tagline")}</p>
-              <p className="sp-lede">{t("hero.lede")}</p>
-              <div className="sp-cta-row">
-                <a className="ed-btn ed-btn-dark" href="#featured">{t("hero.ctaFeatured")}</a>
-                <a className="ed-btn ed-btn-line" href="#live">{t("hero.ctaLive")}</a>
-              </div>
+    <main>
+      {fixture && <p className="bx-fixture" role="note">{p("fixture")}</p>}
+
+      {/* 1. Couverture */}
+      <section className="bx-split bx-dark bx-split-tall" aria-labelledby="sp-hero">
+        <div className="bx-split-text">
+          <p className="bx-eyebrow">{t("hero.title")} {t("hero.titleEm")}</p>
+          <h1 id="sp-hero" className="bx-h1" dangerouslySetInnerHTML={{ __html: p.raw("title") as string }} />
+          <p className="bx-lede">{t("hero.lede")}</p>
+          <div className="bx-actions">
+            <a className="ed-btn bx-btn-light" href="#featured">{p("ctaBuilders")} <Arrow /></a>
+            <a className="ed-btn bx-btn-ghost" href="#live">{p("ctaLive")}</a>
+          </div>
+        </div>
+        <div className="bx-split-media">
+          {cover ? (
+            <Image src={cover.src} alt={cover.alt} fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: "cover" }} />
+          ) : (
+            visual && (
+              <>
+                <EditorialImage name={visual} locale={locale} ratio="fill" sizes="(max-width: 900px) 100vw, 50vw" priority />
+                <p className="bx-split-cap">{await visualCaption(visual, locale)}</p>
+              </>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* 2. Les bâtisseurs */}
+      {profiles.length > 0 ? (
+        <SpotlightFeatured profiles={profiles.slice(0, 4)} />
+      ) : (
+        <section id="featured" className="bx-wrap bx-sec bx-grid" aria-labelledby="sp-featured">
+          <h2 id="sp-featured" className="bx-h3" style={at("1 / span 3")}>{p("featuredTitle")}</h2>
+          <div className="bx-stack" role="status" style={at("4 / span 9")}>
+            <p className="bx-h2">{p("featuredEmpty")}</p>
+            <p className="bx-lede">{t("status.featured")}</p>
+          </div>
+          <dl className="bx-pillars">
+            {PILLARS.map((k) => (
+              <div key={k}><dt className="bx-h3">{t(`hero.pillars.${k}.t`)}</dt><dd className="bx-body">{t(`hero.pillars.${k}.d`)}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {/* 3. Pourquoi */}
+      <section className="bx-paper bx-wrap bx-sec bx-grid" aria-labelledby="sp-why">
+        <div className="bx-stack" style={at("1 / span 5")}>
+          <h2 id="sp-why" className="bx-h2" dangerouslySetInnerHTML={{ __html: p.raw("whyTitle") as string }} />
+          <p className="bx-body">{t("why.intro")}</p>
+        </div>
+        <div className="bx-reasons" style={at("7 / span 6")}>
+          {REASONS.map((k) => (
+            <div key={k}>
+              <h3 className="bx-h3">{p(k)}</h3>
+              <p className="bx-lede">{p(`${k}Text`)}</p>
             </div>
-            <ul className="sp-pillars">
-              {PILLARS.map((k) => (
-                <li key={k}><strong>{t(`hero.pillars.${k}.t`)}</strong><span>{t(`hero.pillars.${k}.d`)}</span></li>
+          ))}
+        </div>
+      </section>
+
+      {/* 4 et 5. Idées en réseau, galerie */}
+      {profiles.length > 0 ? (
+        <SpotlightExplorer profiles={profiles} />
+      ) : (
+        <>
+          <SpotlightThemes />
+          <section id="galerie" className="bx-wrap bx-sec bx-grid" aria-labelledby="sp-gallery">
+            <h2 id="sp-gallery" className="bx-h2" style={at("1 / span 7")} dangerouslySetInnerHTML={{ __html: p.raw("galleryTitle") as string }} />
+            <p className="bx-note" style={at("8 / span 5")}>{p("galleryEmpty")}</p>
+          </section>
+        </>
+      )}
+
+      {/* 6. Récits */}
+      <section className="bx-stone bx-wrap bx-sec bx-grid" aria-labelledby="sp-stories">
+        <h2 id="sp-stories" className="bx-h2 bx-h2-md" style={at("1 / span 5")}>{t("stories.title")}</h2>
+        <div style={at("7 / span 6")}>
+          {profiles.some((x) => x.storyHref) ? (
+            <ul className="bx-rows">
+              {profiles.filter((x) => x.storyHref).map((x) => (
+                <li key={x.id}><Link href={x.storyHref!} className="bx-row"><span className="bx-h3">{x.title}</span><span className="bx-body">{x.summary}</span><Arrow /></Link></li>
               ))}
             </ul>
-          </div>
-          <div role="status" className="sp-photo sp-hero-photo sp-awaiting">{t("status.hero")}</div>
+          ) : (
+            <p className="bx-lede">{t("status.stories")}</p>
+          )}
         </div>
       </section>
 
-      {/* B. Featured Startup */}
-      <section id="featured" aria-labelledby="sp-featured" className="sp-band sp-band-white">
-        <div className="sp-inner">
-          <div className="sp-head"><div className="sp-head-text"><p className="sp-eyebrow">{t("featured.eyebrow")}</p><h2 id="sp-featured" className="sp-h2">{t("featured.title")}</h2></div></div>
-          <div className="sp-awaiting sp-empty" role="status"><p className="sp-body">{t("status.featured")}</p></div>
+      {/* 7. Founder Story Live */}
+      <section id="live" className="bx-dark bx-wrap bx-sec bx-grid" style={{ background: "var(--footer)" }} aria-labelledby="sp-live">
+        <div className="bx-stack" style={at("1 / span 7")}>
+          <h2 id="sp-live" className="bx-h1">{t("live.title")} <em>{t("live.titleEm")}</em></h2>
+          <p className="bx-lede">{t("live.text")}</p>
+          <p className="bx-h3">{spotlightEvent ? eventText(spotlightEvent, locale).title : t("status.guests")}</p>
+        </div>
+        <div className="bx-stack" style={at("9 / span 4")}>
+          <dl className="bx-live">
+            <div><dt>{t("live.when")}</dt><dd>{eventDate ?? t("status.pending")}</dd></div>
+            <div><dt>{t("live.city")}</dt><dd>{spotlightEvent?.city ?? t("status.pending")}</dd></div>
+            <div><dt>{t("live.venue")}</dt><dd>{spotlightEvent?.source_location || spotlightEvent?.venue_name || spotlightEvent?.address || t("status.pending")}</dd></div>
+          </dl>
+          <div className="bx-actions">
+            <Link href={spotlightEvent ? `/evenements/${spotlightEvent.slug}` : "/evenements"} className="ed-btn bx-btn-light">{spotlightEvent ? e("viewDetails") : t("status.viewEvents")} <Arrow /></Link>
+            {luma && <a href={luma} target="_blank" rel="noopener noreferrer" className="bx-link">{e("registerLuma")} ↗</a>}
+          </div>
+          <p className="bx-meta">{spotlightEvent ? t("status.eventDetails") : t("status.noConfirmedEvent")}</p>
         </div>
       </section>
 
-      {/* C. Why We Spotlight */}
-      <section aria-labelledby="sp-why" className="sp-band">
-        <div className="sp-inner">
-          <div className="sp-intro">
-            <p className="sp-eyebrow">{t("why.eyebrow")}</p>
-            <h2 id="sp-why" className="sp-h2">{t("why.title")} <em>{t("why.titleEm")}</em></h2>
-            <p className="sp-body">{t("why.intro")}</p>
+      {/* 8. Suite */}
+      <section className="bx-wrap bx-sec bx-grid" style={{ alignItems: "end" }} aria-labelledby="sp-next">
+        <h2 id="sp-next" className="bx-h2" style={at("1 / span 7")} dangerouslySetInnerHTML={{ __html: p.raw("nextTitle") as string }} />
+        <div className="bx-stack" style={at("8 / span 5")}>
+          <p className="bx-body">{p("nextText")}</p>
+          <p className="bx-body">{t("newsletter.text")}</p>
+          <div className="bx-actions">
+            <Link href="/#newsletter" className="ed-btn ed-btn-dark">{t("newsletter.cta")}</Link>
+            <Link href="/contact" className="bx-link">{c("contact")}</Link>
           </div>
-          <ol className="sp-principles">
-            {PRINCIPLES.map((k, i) => (
-              <li key={k}>
-                <span className="sp-num">{String(i + 1).padStart(2, "0")}</span>
-                <strong>{t(`why.items.${k}.t`)}</strong>
-                <span>{t(`why.items.${k}.d`)}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* D. Founder Stories — un seul Spotlight publié */}
-      <section aria-labelledby="sp-stories" className="sp-band sp-band-white">
-        <div className="sp-inner sp-inner-tight">
-          <div className="sp-head"><h2 id="sp-stories" className="sp-h2">{t("stories.title")}</h2></div>
-          <p className="sp-body">{t("status.stories")}</p>
-        </div>
-      </section>
-
-      {/* E. Founder Story Live */}
-      <section id="live" aria-labelledby="sp-live" className="sp-live">
-        <div className="sp-live-inner">
-          <div className="sp-live-copy">
-            <p className="sp-eyebrow sp-on-ink">{t("live.eyebrow")}</p>
-            <h2 id="sp-live" className="sp-live-title">{t("live.title")} <em>{t("live.titleEm")}</em></h2>
-            <p className="sp-live-text">{t("live.text")}</p>
-            <p className="sp-live-guests">{spotlightEvent ? eventText(spotlightEvent, locale).title : t("status.guests")}</p>
-          </div>
-          <div className="sp-live-box">
-            <dl>
-              <dt>{t("live.when")}</dt><dd>{eventDate ?? t("status.pending")}</dd>
-              <dt>{t("live.city")}</dt><dd>{spotlightEvent?.city ?? t("status.pending")}</dd>
-              <dt>{t("live.venue")}</dt><dd>{(spotlightEvent?.source_location || spotlightEvent?.venue_name || spotlightEvent?.address || t("status.pending"))}</dd>
-            </dl>
-            {spotlightEvent ? <Link href={`/evenements/${spotlightEvent.slug}`} className="sp-live-btn">{t("live.cta")}</Link> : <Link href="/evenements" className="sp-live-btn">{t("status.viewEvents")}</Link>}
-            <p className="sp-live-note">{spotlightEvent ? t("status.eventDetails") : t("status.noConfirmedEvent")}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* F. Newsletter */}
-      <section aria-labelledby="sp-nl" className="sp-band sp-newsletter">
-        <div className="sp-nl-inner">
-          <div className="sp-nl-text">
-            <h2 id="sp-nl" className="sp-h2 sp-h2-sm">{t("newsletter.title")}</h2>
-            <p className="sp-body">{t("newsletter.text")}</p>
-          </div>
-          <Link href="/#newsletter" className="ed-btn ed-btn-dark">{t("newsletter.cta")}</Link>
         </div>
       </section>
     </main>

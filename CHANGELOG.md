@@ -6,6 +6,45 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and u
 
 ## [Unreleased]
 
+### Changed — public site redesign (2026-12-27)
+
+- New visual system for every public page (`src/app/public.css`, scoped to `.pub`): full-bleed layout, Bodoni Moda and Cormorant Garamond titles, black footer, skip link, accessible mobile menu. The operator area keeps its own styles.
+- Home: opening film slot (poster until a licensed film is supplied), mission split, animated activity relief, Startup Spotlight cover, founders portraits. All previous anchors are kept.
+- State of BIB: activity relief, dark globe with keyboard controls and an equivalent list, terraced cities, ecosystem spheres, tenure strata; the flat map, charts, filters and version selector are kept.
+- From the earlier redesign branches (#73, #74): HD ambience visuals with a mobile crop, guided tour of the map, animated curves and cohort layers, timeline of published versions, delta bars and section index. Their competing page layouts were not kept.
+- Startup Spotlight: cover, featured profile, themes, gallery with filters and Founder Story Live. No funding amount is displayed or modelled; with no approved profile the page shows an honest waiting state.
+- `/fondateurs` is a page again instead of a redirect to `/about#fondateurs`; the anchor remains.
+- Legal pages have an anchored table of contents; their text is unchanged. `/data-sources` keeps the simplified methodology and the credits required by the CC BY 4.0 licences (Open Dev Data, GeoNames).
+
+### Fixed — State of BIB versions (2026-12-27)
+
+- Changing a filter no longer drops the selected `?version`.
+- A published analysis is shown only next to the dataset version it describes.
+
+### Fixed — ecosystem names (2026-12-27)
+
+- The provider's `ecosystems` table also holds technical groupings (`__dup__…`, `cohort_snapshot_…`, "All Web3 Ecosystems"…). They filled the whole top 8. The pipeline now leaves them out of the ranking and of the ecosystem total (`data/ecosystem-rules.json`, pipeline `2026.12.1`); validation refuses them.
+- The site applies the same rule to versions already published, whose data is unchanged, and says so when no ecosystem remains.
+
+### Security — dependencies (2026-12-27)
+
+- Remove the picomatch exception that expired on 2026-12-17: the npm advisory database no longer reports `picomatch`. Both audits now run without any exception.
+- Update `cross-spawn`, `semver` and `minimatch` in the lockfile to patched versions.
+
+### Fixed — phase 5 stabilisation (2026-11-26) — see `docs/PHASE5_STABILIZATION.md`
+
+- CI: credit assertions follow the server-rendered attribution; every translation file is scanned for provider and licence names.
+- State of BIB: shared explorer links no longer lose their filters on load; the guided tour stops on any manual interaction or filter change; the version timeline uses `is_current` and localized links; unverified history (20260419T130333) is never presented as a published version.
+- Cron: a newsletter cycle already cancelled or sent is a terminal no-op; `cron_runs` records business outcomes (`details.outcome`) and only delivery failures or unusable news sources as failures.
+- Workflows: no hardcoded Supabase project URL in `refresh-data.yml` (the repository variable or secret `SUPABASE_URL` is required).
+- Database (applied on `akori` on 2026-11-26 with owner approval: `cron_runs` and 0016): history marker for `20261114001000`; migration `20261126000100` indexes 3 foreign keys and consolidates RLS policies with identical rights.
+- e2e: raw HTML, RSC payloads and client bundles checked for provider names and secrets.
+
+### Changed — public branding and data confidentiality
+
+- Remove the public header wordmark frame; keyboard focus uses a visible underline.
+- Simplify the public data methodology page and its FR/EN/ES navigation labels, removing optional provider directory details while retaining the required CC BY 4.0 attribution and links. Internal collection and data processing remain unchanged.
+
 ### Added — monitoring, analytics and observability (2026-11-25)
 
 - OpenTelemetry through `@vercel/otel` (`src/instrumentation.ts`, service `bib-web`): Next.js and outbound `fetch` spans, one span per measured task, sanitized `server.request_error` logs from `onRequestError`. `OTEL_SDK_DISABLED=true` turns it off.

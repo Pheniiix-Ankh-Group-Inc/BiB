@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { LegalPage } from "@/components/pages/LegalPage"
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -13,46 +13,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function CookiesPage() {
   const t = useTranslations("cookies")
 
+  const sections = (["intro", "usage", "types", "choices", "changes", "contact"] as const).map((k) => ({ id: k, title: t(`sections.${k}.title`) }))
+
   return (
-    <main>
-      <section className="section">
-        <div className="wrap-sm">
-
-          {/* Header */}
-          <div
-            style={{
-              marginBottom: "4rem",
-              paddingBottom: "2rem",
-              borderBottom: "1px solid var(--border)"
-            }}
-          >
-            <Link href="/" className="label">
-              ← {t("header.back")}
-            </Link>
-
-            <h1 className="heading-md">
-              {t("header.title")}
-            </h1>
-
-            <p className="text-xs" style={{ marginTop: "1rem" }}>
-              {t("header.lastUpdated")}
-            </p>
-          </div>
-
-          {/* Content */}
-          <div className="legal-content">
+    <LegalPage title={t("header.title")} updated={t("header.lastUpdated")} sections={sections}>
 
             {/* 1 */}
-            <div className="legal-section">
+            <section id="intro" className="legal-section">
               <h2 className="legal-heading">{t("sections.intro.title")}</h2>
               <p className="text-base">{t("sections.intro.p1")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>
                 {t("sections.intro.p2")}
               </p>
-            </div>
+            </section>
 
             {/* 2 */}
-            <div className="legal-section">
+            <section id="usage" className="legal-section">
               <h2 className="legal-heading">{t("sections.usage.title")}</h2>
 
               <p className="text-base">{t("sections.usage.intro")}</p>
@@ -63,10 +39,10 @@ export default function CookiesPage() {
                   {t(`sections.usage.${key}`)}
                 </p>
               ))}
-            </div>
+            </section>
 
             {/* 3 */}
-            <div className="legal-section">
+            <section id="types" className="legal-section">
               <h2 className="legal-heading">{t("sections.types.title")}</h2>
 
               {["necessary", "analytics", "functional", "thirdparty"].map((key) => (
@@ -75,10 +51,10 @@ export default function CookiesPage() {
                   {t(`sections.types.${key}`)}
                 </p>
               ))}
-            </div>
+            </section>
 
             {/* 5 */}
-            <div className="legal-section">
+            <section id="choices" className="legal-section">
               <h2 className="legal-heading">{t("sections.choices.title")}</h2>
 
               <p className="text-base">{t("sections.choices.p1")}</p>
@@ -96,16 +72,16 @@ export default function CookiesPage() {
               <p className="text-base" style={{ marginTop: "1rem" }}>
                 {t("sections.choices.p2")}
               </p>
-            </div>
+            </section>
 
             {/* 6 */}
-            <div className="legal-section">
+            <section id="changes" className="legal-section">
               <h2 className="legal-heading">{t("sections.changes.title")}</h2>
               <p className="text-base">{t("sections.changes.p1")}</p>
-            </div>
+            </section>
 
             {/* 7 */}
-            <div className="legal-section">
+            <section id="contact" className="legal-section">
               <h2 className="legal-heading">{t("sections.contact.title")}</h2>
 
               <p className="text-base">
@@ -117,12 +93,7 @@ export default function CookiesPage() {
                   contact@anbachain.org
                 </a>
               </p>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-    </main>
+            </section>
+    </LegalPage>
   )
 }

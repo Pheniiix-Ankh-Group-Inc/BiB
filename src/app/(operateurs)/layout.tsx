@@ -4,7 +4,8 @@ import { Inter, Fraunces } from "next/font/google"
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics"
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
-const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap", axes: ["opsz"], style: ["normal", "italic"] })
+// Sans préchargement : Next.js l'annonçait aussi sur les pages publiques, qui ne l'utilisent pas.
+const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap", axes: ["opsz"], style: ["normal", "italic"], preload: false })
 
 export const metadata: Metadata = {
   title: { template: "%s | BIB — opérateurs", default: "BIB — espace opérateurs" },
