@@ -16,21 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") }
 }
 
-/**
- * Sources officielles (liens vérifiés dans le dépôt du fournisseur et sa
- * licence). Seule page publique où les fournisseurs de données State of BIB,
- * leurs licences et l'attribution sont présentés.
- */
-const LINKS = {
-  s1Site: "https://opendevdata.org",
-  s1Repo: "https://github.com/electric-capital/open-dev-data",
-  ccBy: "https://creativecommons.org/licenses/by/4.0/",
-  ccByLegal: "https://creativecommons.org/licenses/by/4.0/legalcode",
-  s2Site: "https://www.naturalearthdata.com",
-  s2Repo: "https://github.com/topojson/world-atlas",
-  s3Site: "https://www.geonames.org",
-}
-
+/** Méthodologie publique et attributions exigées par les licences, sans autre détail technique. */
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const
 
 export default async function DataSourcesPage({ params }: Props) {
@@ -45,12 +31,12 @@ export default async function DataSourcesPage({ params }: Props) {
   const limits = t.raw("limits") as string[]
 
   const toc = [
-    ["ds-sources", t("sourcesTitle")],
     ["ds-scope", t("scopeTitle")],
     ["ds-method", t("methodTitle")],
     ["ds-limits", t("limitsTitle")],
     ["ds-update", t("updateTitle")],
     ["ds-reuse", t("noExportTitle")],
+    ["ds-credits", t("creditsTitle")],
     ["ds-contact", t("contactTitle")],
   ]
 
@@ -66,64 +52,6 @@ export default async function DataSourcesPage({ params }: Props) {
           <ol>{toc.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
         </nav>
         <div className="ed-stack bx-doc-body">
-          <section aria-labelledby="ds-sources" className="ed-stack" style={{ gap: "1.5rem" }}>
-            <h2 id="ds-sources" className="ed-h2">{t("sourcesTitle")}</h2>
-
-            <article className="ed-card" aria-labelledby="ds-s1">
-              <div className="ed-card-body" style={{ gap: "1rem" }}>
-                <h3 id="ds-s1" className="ed-h3">{t("s1Name")}</h3>
-                <dl className="ed-dl ed-dl-wide">
-                  <dt>{t("dataset")}</dt><dd>{t("s1Dataset")}</dd>
-                  <dt>{t("site")}</dt><dd><a className="ed-link" href={LINKS.s1Site} {...ext}>opendevdata.org</a></dd>
-                  <dt>{t("repository")}</dt><dd><a className="ed-link" href={LINKS.s1Repo} {...ext}>github.com/electric-capital/open-dev-data</a></dd>
-                  <dt>{t("license")}</dt><dd>{t("s1License")}</dd>
-                  <dt>{t("licenseText")}</dt>
-                  <dd>
-                    <a className="ed-link" href={LINKS.ccBy} {...ext}>creativecommons.org/licenses/by/4.0</a>
-                    {" · "}
-                    <a className="ed-link" href={LINKS.ccByLegal} {...ext}>legalcode</a>
-                  </dd>
-                  <dt>{t("attribution")}</dt>
-                  <dd>
-                    {t("s1Attribution")}{" "}
-                    <a className="ed-link" href={LINKS.s1Repo} {...ext}>Open Dev Data by Electric Capital</a>
-                  </dd>
-                  <dt>{t("changes")}</dt><dd>{t("s1Changes")}</dd>
-                  <dt>{t("use")}</dt><dd>{t("s1Use")}</dd>
-                </dl>
-              </div>
-            </article>
-
-            <article className="ed-card" aria-labelledby="ds-s2">
-              <div className="ed-card-body" style={{ gap: "1rem" }}>
-                <h3 id="ds-s2" className="ed-h3">{t("s2Name")}</h3>
-                <dl className="ed-dl ed-dl-wide">
-                  <dt>{t("dataset")}</dt><dd>{t("s2Dataset")}</dd>
-                  <dt>{t("site")}</dt><dd><a className="ed-link" href={LINKS.s2Site} {...ext}>naturalearthdata.com</a></dd>
-                  <dt>{t("repository")}</dt><dd><a className="ed-link" href={LINKS.s2Repo} {...ext}>github.com/topojson/world-atlas</a></dd>
-                  <dt>{t("license")}</dt><dd>{t("s2License")}</dd>
-                  <dt>{t("attribution")}</dt><dd>{t("s2Attribution")}</dd>
-                  <dt>{t("changes")}</dt><dd>{t("s2Changes")}</dd>
-                  <dt>{t("use")}</dt><dd>{t("s2Use")}</dd>
-                </dl>
-              </div>
-            </article>
-
-            <article className="ed-card" aria-labelledby="ds-s3">
-              <div className="ed-card-body" style={{ gap: "1rem" }}>
-                <h3 id="ds-s3" className="ed-h3">{t("s3Name")}</h3>
-                <dl className="ed-dl ed-dl-wide">
-                  <dt>{t("dataset")}</dt><dd>{t("s3Dataset")}</dd>
-                  <dt>{t("site")}</dt><dd><a className="ed-link" href={LINKS.s3Site} {...ext}>geonames.org</a></dd>
-                  <dt>{t("licenseText")}</dt><dd><a className="ed-link" href={LINKS.ccBy} {...ext}>creativecommons.org/licenses/by/4.0</a></dd>
-                  <dt>{t("attribution")}</dt><dd>{t("s3Attribution")}</dd>
-                  <dt>{t("changes")}</dt><dd>{t("s3Changes")}</dd>
-                  <dt>{t("use")}</dt><dd>{t("s3Use")}</dd>
-                </dl>
-              </div>
-            </article>
-          </section>
-
           <section aria-labelledby="ds-scope" className="ed-stack" style={{ gap: "1rem" }}>
             <h2 id="ds-scope" className="ed-h2">{t("scopeTitle")}</h2>
             <p>{t("scopeText")}</p>
@@ -159,6 +87,21 @@ export default async function DataSourcesPage({ params }: Props) {
           <section aria-labelledby="ds-reuse" className="ed-stack" style={{ gap: "1rem" }}>
             <h2 id="ds-reuse" className="ed-h2">{t("noExportTitle")}</h2>
             <p>{t("noExportText")}</p>
+          </section>
+
+          <section aria-labelledby="ds-credits" className="ed-stack" style={{ gap: "1rem" }}>
+            <h2 id="ds-credits" className="ed-h2">{t("creditsTitle")}</h2>
+            <p>
+              <a className="ed-link" href="https://github.com/electric-capital/open-dev-data" {...ext}>Open Dev Data by Electric Capital</a>
+              {" · © 2025 Electric Capital Partners, LLC · "}
+              <a className="ed-link" href="https://creativecommons.org/licenses/by/4.0/" {...ext}>CC BY 4.0</a>. {t("creditsChanges")}
+            </p>
+            {/* Positions du globe et du relief : attribution exigée par la même licence. */}
+            <p>
+              <a className="ed-link" href="https://www.geonames.org" {...ext}>GeoNames</a>
+              {" · "}
+              <a className="ed-link" href="https://creativecommons.org/licenses/by/4.0/" {...ext}>CC BY 4.0</a>
+            </p>
           </section>
 
           <section aria-labelledby="ds-contact" className="ed-stack" style={{ gap: "1rem" }}>

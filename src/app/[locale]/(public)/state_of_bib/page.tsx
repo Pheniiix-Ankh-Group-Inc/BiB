@@ -20,6 +20,9 @@ import { SobStrata } from "@/components/state-of-bib/SobStrata"
 import { Arrow } from "@/components/editorial/Arrow"
 import { filterParams } from "@/lib/sob/explore"
 import { sceneData } from "@/lib/sob/scene"
+import { DeltaBar } from "@/components/state-of-bib/DeltaBars"
+import { SceneIndex } from "@/components/state-of-bib/SceneIndex"
+import { publicEcosystems } from "@/lib/sob/ecosystems"
 import { SobTrend } from "@/components/state-of-bib/SobTrend"
 import { getPublishedInsight } from "@/lib/sob/insights"
 import { localizeSnapshot } from "@/lib/geo/names"
@@ -97,18 +100,22 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
   }
   // Pays et villes dans la langue de la page (codes ISO inchangés).
   const localized = localizeSnapshot(snapshot, locale)
-  const { meta, headline, countryMap, ecoMix, cohort, origin } = localized
+  const { meta, headline, countryMap, cohort, origin } = localized
+  const ecoMix = publicEcosystems(localized.ecoMix)
+  const hasEcosystems = ecoMix.ecosystems.length > 0
   const scene = sceneData(snapshot, localized)
   // Analyse : uniquement si elle a été publiée, pour cette version et cette langue.
   const [deltas, insight] = await Promise.all([loadSobDeltas(snapshot.version), getPublishedInsight(locale, snapshot.version)])
   const loc = intlLocale(locale)
   const nf = new Intl.NumberFormat(loc)
   const signed = new Intl.NumberFormat(loc, { signDisplay: "exceptZero" })
+  const percent = new Intl.NumberFormat(loc, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" })
   const longDate = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" })
   const asOf = longDate.format(new Date(`${headline.snapshot_date}T00:00:00Z`))
   const freshness = sobFreshness(headline.snapshot_date)
   const shownVersion = versions.find((v) => v.provider_version === snapshot.version)
   const archived = !!selectedVersion && shownVersion?.is_current === false
+  const maxRelative = Math.max(0.0001, ...deltas.map((d) => Math.abs(d.relative_change ?? 0)))
   const cohortLabels = {
     devs_0_1y: { short: t("m4.newcomersShort"), name: t("m4.newcomersName") },
     devs_1_2y: { short: t("m4.apprenticedShort"), name: t("m4.apprenticedName") },
@@ -130,6 +137,11 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
   return (
     <main>
       <TrackView event="state_of_bib_view" props={{ version: meta.dataset_version || null }} />
+
+      <SceneIndex
+        label={p("scenes.label")}
+        scenes={(["numbers", "relief", "trend", "atlas", "cities", "ecosystems", "cohorts", "method"] as const).map((k) => ({ id: `scene-${k}`, label: p(`scenes.${k}`) }))}
+      />
 
       {/* Ouverture : date, version, périmètre */}
       <section className="bx-open bx-grid" style={{ rowGap: "clamp(28px, 4vw, 64px)" }}>
@@ -168,7 +180,7 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
       </section>
 
       {/* Lecture immédiate */}
-      <section className="bx-paper bx-wrap bx-sec" aria-labelledby="sob-headline">
+      <section id="scene-numbers" className="bx-paper bx-wrap bx-sec" aria-labelledby="sob-headline">
         <div className="bx-grid" style={{ alignItems: "end" }}>
           <h2 id="sob-headline" className="sob-hero-number" style={at("1 / span 7")}><AnimatedNumber value={headline.devs_active_28d} locale={loc} /></h2>
           <p className="sob-hero-caption" style={at("8 / span 5")}>
@@ -198,11 +210,16 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
                     <td>{p.has(`metrics.${d.metric_key}`) ? p(`metrics.${d.metric_key}`) : d.metric_key.replaceAll("_", " ")}</td>
                     <td>{d.previous_value == null ? "—" : nf.format(d.previous_value)}</td>
                     <td>{d.current_value == null ? "—" : nf.format(d.current_value)}</td>
-                    <td>{d.delta == null ? p(`kinds.${d.change_kind}`) : signed.format(d.delta)}</td>
+                    <td>
+                      <DeltaBar relative={d.relative_change} max={maxRelative} />
+                      {d.delta == null ? p(`kinds.${d.change_kind}`) : signed.format(d.delta)}
+                      {d.relative_change != null && ` (${percent.format(d.relative_change)})`}
+                    </td>
                   </tr>
                 ))}</tbody>
               </table>
             </div>
+            <p className="bx-meta" style={at("5 / span 8")}>{p("deltaNote")}</p>
           </div>
         )}
       </section>
@@ -213,7 +230,7 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
         ecosystems={ecoMix.ecosystems.map((e) => e.id)}
       >
         {/* Relief de l'activité */}
-        <section className="bx-stone bx-sec" aria-labelledby="sob-relief">
+        <section id="scene-relief" className="bx-stone bx-sec" aria-labelledby="sob-relief">
           <div className="bx-wrap bx-grid" style={{ alignItems: "end" }}>
             <h2 id="sob-relief" className="bx-h2" style={at("1 / span 7")} dangerouslySetInnerHTML={{ __html: p.raw("relief.title") as string }} />
             <p className="bx-body" style={at("8 / span 5")}>{p("relief.text")}</p>
@@ -222,7 +239,7 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
         </section>
 
         {/* Évolution : série de toutes les versions publiées */}
-        <section className="bx-wrap bx-sec" aria-labelledby="sob-trend">
+        <section id="scene-trend" className="bx-wrap bx-sec" aria-labelledby="sob-trend">
           <div className="bx-grid">
             <div className="bx-stack" style={at("1 / span 4")}>
               <h2 id="sob-trend" className="bx-h2 bx-h2-md">{s("trendTitle")}</h2>
@@ -236,6 +253,21 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
               />
             </div>
           </div>
+          {versions.length > 1 && (
+            <nav aria-labelledby="sob-versions" className="sob-versions-nav">
+              <h3 id="sob-versions" className="bx-h3">{p("versions.title")}</h3>
+              <ol className="sob-versions" tabIndex={0} aria-labelledby="sob-versions">
+                {versions.slice(0, 12).reverse().map((v) => (
+                  <li key={v.provider_version}>
+                    <Link href={v.is_current ? "/state_of_bib" : `/state_of_bib?version=${encodeURIComponent(v.provider_version)}`} aria-current={v.provider_version === snapshot.version ? "page" : undefined}>
+                      <span>{v.as_of_date ? longDate.format(new Date(`${v.as_of_date}T00:00:00Z`)) : v.provider_version}</span>
+                      <small>{v.is_current ? p("versions.current") : v.provider_version}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
         </section>
 
         {insight && (
@@ -259,7 +291,7 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
         </div>
 
         {/* Mouvement 1 : globe, puis la même donnée à plat */}
-        <section className="bx-wrap" style={{ paddingTop: "var(--sec)", paddingBottom: "clamp(24px, 3vw, 48px)" }}>{movement("m1")}</section>
+        <section id="scene-atlas" className="bx-wrap" style={{ paddingTop: "var(--sec)", paddingBottom: "clamp(24px, 3vw, 48px)" }}>{movement("m1")}</section>
         <section id="globe" className="bx-dark" aria-label={p("globe.label", { what: p("globe.countries") })}>
           <SobGlobe countries={scene.countries} cities={scene.cities} asOf={asOf} />
         </section>
@@ -269,24 +301,35 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
         </section>
 
         {/* Mouvement 2 : villes */}
-        <section className="bx-paper bx-wrap bx-sec">
+        <section id="scene-cities" className="bx-paper bx-wrap bx-sec">
           {movement("m2", true)}
           <SobCities cities={scene.cities} />
         </section>
 
         {/* Mouvement 3 : écosystèmes */}
-        <section className="bx-dark bx-wrap bx-sec">
-          {movement("m3")}
-          <SobEcoField ecosystems={ecoMix.ecosystems} />
-        </section>
-        <section className="bx-wrap bx-sec">
-          <LazyMount minHeight={760}>
-            <SobEcosystems ecosystems={ecoMix.ecosystems} months={ecoMix.months} />
-          </LazyMount>
-        </section>
+        {hasEcosystems ? (
+          <>
+            <section id="scene-ecosystems" className="bx-dark bx-wrap bx-sec">
+              {movement("m3")}
+              <SobEcoField ecosystems={ecoMix.ecosystems} />
+            </section>
+            <section className="bx-wrap bx-sec">
+              <LazyMount minHeight={760}>
+                <SobEcosystems ecosystems={ecoMix.ecosystems} months={ecoMix.months} />
+              </LazyMount>
+            </section>
+          </>
+        ) : (
+          <section id="scene-ecosystems" className="bx-dark bx-wrap bx-sec">
+            <div className="bx-grid">
+              <h2 className="bx-h2 bx-h2-md" style={at("1 / span 5")}>{p("eco.emptyTitle")}</h2>
+              <p className="bx-body" style={at("7 / span 6")}>{p("eco.empty")}</p>
+            </div>
+          </section>
+        )}
 
         {/* Mouvement 4 : ancienneté */}
-        <section className="bx-paper bx-wrap bx-sec">
+        <section id="scene-cohorts" className="bx-paper bx-wrap bx-sec">
           {movement("m4")}
           <SobStrata cohort={cohort} labels={cohortLabels} />
           <LazyMount minHeight={520}>
@@ -296,7 +339,7 @@ export default async function StateOfBibPage({ params, searchParams }: Props) {
       </SobExplorerProvider>
 
       {/* Mouvement 5 : ce que les données montrent et ne montrent pas */}
-      <section className="bx-stone bx-wrap bx-sec">
+      <section id="scene-method" className="bx-stone bx-wrap bx-sec">
         {movement("m5")}
         <div className="sob-method-grid">
           {(["sees", "doesnt"] as const).map((k) => (

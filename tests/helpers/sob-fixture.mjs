@@ -21,7 +21,9 @@ export async function buildSobFixture({ snapshotDate = new Date().toISOString().
   const snapMonth = snapshotDate.slice(0, 7)
   const keep = ecoMix.months.filter((m) => m <= snapMonth).length
   ecoMix.months = ecoMix.months.slice(0, keep)
-  for (const e of ecoMix.ecosystems) {
+  // Noms fictifs : la copie du dépôt ne contient que des regroupements techniques.
+  for (const [i, e] of ecoMix.ecosystems.entries()) {
+    e.name = `Écosystème de test ${"ABCDEFGHIJ"[i]}`
     e.series_devs = e.series_devs.slice(0, keep)
     if (e.series_indexed) e.series_indexed = e.series_indexed.slice(0, keep)
   }

@@ -196,19 +196,31 @@ export const loadSobTrend = unstable_cache(
     // Lecture serveur, versions publiées uniquement (jamais une candidate).
     const { data } = await getAdminClient()
       .from("metric_observations")
-      .select("as_of_date, value, dataset_versions!inner(provider_version,status)")
+      // Versions vérifiées uniquement (voir lib/sob/version-integrity.ts).
+      .select("as_of_date, value, dataset_versions!inner(provider_version,status,published_at,decided_at,pipeline_version,source_fingerprint)")
       .in("dataset_versions.status", ["published", "superseded"])
+      .not("dataset_versions.published_at", "is", null)
+      .not("dataset_versions.decided_at", "is", null)
+      .not("dataset_versions.pipeline_version", "is", null)
+      .not("dataset_versions.source_fingerprint", "is", null)
       .eq("metric_key", metricKey)
       .eq("dimension_type", "total")
       .order("as_of_date", { ascending: true })
       .limit(1000)
-    return ((data ?? []) as unknown as Array<{ as_of_date: string; value: number; dataset_versions: { provider_version: string } | { provider_version: string }[] }>).map(r => ({
+    const points = ((data ?? []) as unknown as Array<{ as_of_date: string; value: number; dataset_versions: { provider_version: string } | { provider_version: string }[] }>).map(r => ({
       as_of_date: r.as_of_date,
       value: Number(r.value),
       version: Array.isArray(r.dataset_versions) ? (r.dataset_versions[0]?.provider_version ?? "") : r.dataset_versions.provider_version,
     }))
+    // Une révision (« -rN ») remplace le point de la version qu'elle corrige.
+    const byDate = new Map<string, SobTrendPoint>()
+    for (const p of points) {
+      const seen = byDate.get(p.as_of_date)
+      if (!seen || seen.version.localeCompare(p.version, "en", { numeric: true }) < 0) byDate.set(p.as_of_date, p)
+    }
+    return [...byDate.values()]
 
   },
-  ["sob-trend-v1"],
+  ["sob-trend-v3"],
   { tags: [SOB_TAG], revalidate: 900 },
 )

@@ -24,6 +24,8 @@ export type Visual = {
   file: string | null
   width: number
   height: number
+  /** Cadrage vertical servi sous 768 px. */
+  mobile?: string
   /** Clé du texte alternatif dans l'espace de messages « Visuals ». */
   alt: VisualKey
   /** Point focal (object-position). */
@@ -40,7 +42,7 @@ const canva = (reference: string): VisualSource => ({
 const toProvide: VisualSource = { kind: "photo", provider: "À fournir", reference: "", license: "" }
 
 export const VISUALS: Record<VisualKey, Visual> = {
-  home: { file: "/images/editorial/home-2880.jpg", width: 2880, height: 1440, alt: "home", focus: "70% 50%", source: canva("MAHbxK6qdms") },
+  home: { file: "/images/editorial/home-2880.jpg", width: 2880, height: 1440, mobile: "/images/editorial/home-mobile-1824.jpg", alt: "home", focus: "70% 50%", source: canva("MAHbxK6qdms") },
   events: { file: "/images/editorial/events-2496.jpg", width: 2496, height: 1664, alt: "events", focus: "40% 55%", source: canva("MAHbxGxt9Jc") },
   sob: { file: "/images/editorial/sob-2720.jpg", width: 2720, height: 1536, alt: "sob", focus: "60% 70%", source: canva("MAHbxFcLCME") },
   newsletter: { file: "/images/editorial/newsletter-1824.jpg", width: 1824, height: 2272, alt: "newsletter", focus: "40% 50%", source: canva("MAHbxO0Q_TM") },

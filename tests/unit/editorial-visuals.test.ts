@@ -10,6 +10,7 @@ describe("editorial visuals (Premium Minimalism)", () => {
     if (v.file === null) return
     expect(v.file).toMatch(/^\/images\/editorial\/[a-z0-9-]+\.(jpe?g|webp|avif)$/)
     expect(existsSync(join(process.cwd(), "public", v.file))).toBe(true)
+    if (v.mobile) expect(existsSync(join(process.cwd(), "public", v.mobile))).toBe(true)
   })
 
   it.each(["fr", "en", "es"])("has an alternative text for every visual in %s", (locale) => {

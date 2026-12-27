@@ -31,7 +31,7 @@ for (const [i, ago] of [0, 7, 14].entries()) {
     files.set(`${v}/${name}`, body)
     return { name, storage_path: `${v}/${name}`, sha256: createHash("sha256").update(body).digest("hex") }
   })
-  versions.push({ id: v, provider_version: v, status: i ? "superseded" : "published", as_of_date: day(-ago), published_at: iso(-ago), is_current: i === 0, dataset_artifacts: arts, devs: f.headline.devs_active_28d - i * 23 })
+  versions.push({ id: v, provider_version: v, status: i ? "superseded" : "published", as_of_date: day(-ago), published_at: iso(-ago), decided_at: iso(-ago), pipeline_version: "test", source_fingerprint: "test", is_current: i === 0, dataset_artifacts: arts, devs: f.headline.devs_active_28d - i * 23 })
 }
 
 const tr = (title, summary, more = {}) => ["fr", "en", "es"].map((locale) => ({ locale, title: `${title} (${locale})`, summary, ...more }))
@@ -55,7 +55,7 @@ const stories = [1, 2, 3, 4, 5].map((n) => ({
 }))
 const testimonials = ["fr", "en", "es"].flatMap((locale) => [1, 2].map((n) => ({ id: `t-${locale}-${n}`, story_id: "st-1", event_id: null, locale, quote: `Citation de test ${n}, écrite pour vérifier la mise en page.`, author_name: `Personne fictive ${n}`, author_role: "Test", position: n })))
 const insights = versions.slice(0, 2).map((v) => ({ version: v, locale: "fr", status: "published", content: { title: `Analyse de test ${v.provider_version}`, rendered_body: "Texte de test.", limitations: "Limites de test." }, sources: [{ as_of_date: v.as_of_date }] }))
-const deltas = [["devs_active_28d", 1516, 1539], ["countries", 71, 71], ["cities", 690, 684]].map(([metric_key, previous_value, current_value]) => ({ metric_key, previous_value, current_value, delta: current_value - previous_value, relative_change: null, change_kind: "changed" }))
+const deltas = [["devs_active_28d", 1516, 1539], ["countries", 71, 71], ["cities", 690, 684]].map(([metric_key, previous_value, current_value]) => ({ metric_key, previous_value, current_value, delta: current_value - previous_value, relative_change: (current_value - previous_value) / previous_value, change_kind: "changed" }))
 
 const eq = (q, k) => q.get(k)?.replace(/^eq\./, "")
 const TABLES = {

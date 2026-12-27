@@ -109,7 +109,7 @@ export function serializeFilters(f: SobFilters): URLSearchParams {
 const FILTER_PARAMS = ["region", "metric", "country", "compare", "eco", "from", "to", "sort", "cohorts", "cmode"] as const
 
 /** Fusionne les filtres dans la requête existante sans perdre les autres paramètres. */
-export function mergeFilterParams(search: string, f: SobFilters): URLSearchParams {
+export function mergeFilterParams(search: string | URLSearchParams, f: SobFilters): URLSearchParams {
   const out = new URLSearchParams(search)
   for (const k of FILTER_PARAMS) out.delete(k)
   for (const [k, v] of serializeFilters(f)) out.set(k, v)

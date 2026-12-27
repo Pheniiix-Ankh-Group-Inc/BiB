@@ -7,6 +7,7 @@ Catalogue exécutable : `src/lib/editorial/visuals.ts`. Les médias des événem
 | Fichier (`public/images/`) | Poids | Utilisation | Origine et droits |
 | --- | --- | --- | --- |
 | `editorial/home-2880.jpg` | 474 Ko | Mission (accueil), BIB en action | Canva `MAHbxK6qdms`, image générée ; fichier HD repris de la PR #73 |
+| `editorial/home-mobile-1824.jpg` | 588 Ko | Même visuel, cadrage vertical sous 768 px | Canva `MAHb91dW-f8`, idem |
 | `editorial/events-2496.jpg` | 520 Ko | Événements, Mission, Ressources | Canva `MAHbxGxt9Jc`, idem |
 | `editorial/sob-2720.jpg` | 593 Ko | Affiche de l'accueil (repli du film), Ressources | Canva `MAHbxFcLCME`, idem |
 | `editorial/newsletter-1824.jpg` | 606 Ko | Newsletter | Canva `MAHbxO0Q_TM`, idem |
@@ -27,6 +28,25 @@ Poids d'origine : `next/image` sert des variantes réduites en WebP. Les visuels
 | `missionPage` | Autre scène de communauté | 2400 × 1600 | `events` |
 | `spotlight` | Portrait d'une personne fondatrice, avec son accord | 2000 × 2500 | `about` ; composition sans image sur l'accueil |
 | `inAction` | Photo réelle d'un événement BIB | 2400 × 1600 | `home` |
+
+### Photos repérées, à vérifier au téléchargement
+
+Repérées pendant la PR #74, non téléchargées. La licence se vérifie sur la page de la photo.
+
+| Clé | Piste |
+| --- | --- |
+| `hero` (affiche) | Unsplash `NKRNcphMEgw` |
+| `mission` | Pexels `3184635` |
+| `missionPage` | Unsplash `4yTHVRarfGY`, wocintechchat.com |
+| `spotlight` | Portrait fourni par la startup, accord écrit |
+| `inAction` | Photo d'un événement BIB, droits validés dans l'administration |
+
+## Direction photographique
+
+- Lumière naturelle et basse, ombres nettes, tons chauds peu saturés, un seul accent doré.
+- Sujet sur le point focal, espace calme pour le titre, lisible en 21:9 comme en 4:5.
+- Personnes réelles et noires au travail ; jamais une personne générée, jamais une photo de banque d'images présentée comme un membre ou un événement BIB.
+- Ni logo ajouté, ni texte, ni filigrane. Les banques payantes (Unsplash+, Getty, Alamy, Shutterstock) sont exclues.
 
 ## Ajouter un média
 
