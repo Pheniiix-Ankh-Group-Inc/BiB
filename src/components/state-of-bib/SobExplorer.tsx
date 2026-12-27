@@ -1,7 +1,7 @@
 "use client"
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { useTranslations } from "next-intl"
-import { DEFAULT_FILTERS, METRICS, REGIONS, parseFilters, serializeFilters, type SobFilters } from "@/lib/sob/explore"
+import { DEFAULT_FILTERS, METRICS, REGIONS, mergeFilterParams, parseFilters, type SobFilters } from "@/lib/sob/explore"
 
 interface Ctx {
   filters: SobFilters
@@ -9,6 +9,9 @@ interface Ctx {
   reset: () => void
   months: string[]
   reducedMotion: boolean
+  /** Ville sélectionnée (globe et classement) : repère de lecture, hors URL. */
+  city: string | null
+  setCity: (id: string | null) => void
 }
 
 const ExplorerContext = createContext<Ctx | null>(null)
@@ -52,21 +55,21 @@ export function SobExplorerProvider({
   ecosystems: number[]
 }) {
   const [filters, setFilters] = useState<SobFilters>(DEFAULT_FILTERS)
+  const [city, setCity] = useState<string | null>(null)
   const reducedMotion = useReducedMotion()
   const known = useMemo(() => ({ countries: new Set(countries), ecosystems: new Set(ecosystems), months }), [countries, ecosystems, months])
-  const hydrated = useRef(false)
 
   // Lecture de l'URL au montage (la page reste statique côté serveur).
   useEffect(() => {
     const parsed = parseFilters(new URLSearchParams(window.location.search), known)
-    hydrated.current = true
     // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronisation unique avec l'URL au montage
     setFilters(parsed)
   }, [known])
 
   useEffect(() => {
-    if (!hydrated.current) return
-    const qs = serializeFilters(filters).toString()
+    // Tant que l'URL n'a pas été lue, elle ne doit pas être réécrite avec les valeurs par défaut.
+    if (filters === DEFAULT_FILTERS) return
+    const qs = mergeFilterParams(window.location.search, filters).toString()
     const url = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`
     if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       window.history.replaceState(window.history.state, "", url)
@@ -82,9 +85,12 @@ export function SobExplorerProvider({
       return next
     })
   }, [])
-  const reset = useCallback(() => setFilters({ ...DEFAULT_FILTERS, cohorts: [...DEFAULT_FILTERS.cohorts] }), [])
+  const reset = useCallback(() => {
+    setFilters({ ...DEFAULT_FILTERS, cohorts: [...DEFAULT_FILTERS.cohorts] })
+    setCity(null)
+  }, [])
 
-  const value = useMemo(() => ({ filters, update, reset, months, reducedMotion }), [filters, update, reset, months, reducedMotion])
+  const value = useMemo(() => ({ filters, update, reset, months, reducedMotion, city, setCity }), [filters, update, reset, months, reducedMotion, city])
   return <ExplorerContext.Provider value={value}>{children}</ExplorerContext.Provider>
 }
 

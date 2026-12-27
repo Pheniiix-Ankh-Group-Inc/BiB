@@ -10,8 +10,16 @@ import { SobExplorerProvider } from "@/components/state-of-bib/SobExplorer"
 import { SobPeriodBar } from "@/components/state-of-bib/SobPeriodBar"
 import { LazyMount } from "@/components/state-of-bib/LazyMount"
 import { Link } from "@/i18n/navigation"
-import { EditorialImage, hasVisual } from "@/components/ui/EditorialImage"
 import { isSobAvailable, loadSobState, loadSobTrend } from "@/lib/sob/load"
+import { AnimatedNumber } from "@/components/state-of-bib/AnimatedNumber"
+import { SobCities } from "@/components/state-of-bib/SobCities"
+import { SobEcoField } from "@/components/state-of-bib/SobEcoField"
+import { SobGlobe } from "@/components/state-of-bib/SobGlobe"
+import { SobRelief } from "@/components/state-of-bib/SobRelief"
+import { SobStrata } from "@/components/state-of-bib/SobStrata"
+import { Arrow } from "@/components/editorial/Arrow"
+import { filterParams } from "@/lib/sob/explore"
+import { sceneData } from "@/lib/sob/scene"
 import { SobTrend } from "@/components/state-of-bib/SobTrend"
 import { getPublishedInsight } from "@/lib/sob/insights"
 import { localizeSnapshot } from "@/lib/geo/names"
@@ -22,7 +30,7 @@ import { listSobVersions, loadSobVersion, loadSobDeltas } from "@/lib/sob/histor
 // The expensive verified dataset itself remains cached (positive results only).
 export const dynamic = "force-dynamic"
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ version?: string }> }
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
@@ -38,279 +46,273 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** « § 01  Mouvement Un » → « § 01 · Mouvement Un ». */
 const movementNum = (raw: string) => raw.replace(/\s{2,}/, " · ")
 
+const at = (d: string, t?: string) => ({ "--d": d, "--t": t ?? "1 / -1" }) as React.CSSProperties
+
 /**
- * State of BIB (charte claire) : faits de l'instantané, indicateur principal,
- * analyse publiée (si un administrateur l'a validée), puis cinq mouvements.
- * Tous les chiffres viennent de la version vérifiée courante ; sans version
- * valide, la page affiche un état d'indisponibilité (jamais de chiffres non
- * contrôlés). Fournisseurs et licences : page légale /data-sources uniquement.
+ * State of BIB : ouverture, indicateur principal, relief, évolution, analyse
+ * publiée (si un administrateur l'a validée), puis cinq mouvements reliés aux
+ * filtres partagés. Tous les chiffres viennent de la version vérifiée affichée ;
+ * sans version valide, la page montre un état d'indisponibilité. Fournisseurs
+ * et licences : page /data-sources uniquement.
  */
 export default async function StateOfBibPage({ params, searchParams }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
-  const t = await getTranslations({ locale, namespace: "StateOfBib" })
-  const s = await getTranslations({ locale, namespace: "Site.sob" })
-  const selectedVersion = (await searchParams).version
+  const [t, s, p, home] = await Promise.all([
+    getTranslations({ locale, namespace: "StateOfBib" }),
+    getTranslations({ locale, namespace: "Site.sob" }),
+    getTranslations({ locale, namespace: "Pub.sob" }),
+    getTranslations({ locale, namespace: "Site.home" }),
+  ])
+  const query = await searchParams
+  const selectedVersion = typeof query.version === "string" && query.version ? query.version : undefined
   const [snapshot, trend, versions] = await Promise.all([
     selectedVersion ? loadSobVersion(selectedVersion) : loadSobState(),
     loadSobTrend("devs_active_28d"),
     listSobVersions(),
   ])
+  const title = (
+    <h1 className="bx-h1">
+      {s("titleStart")} <em>{s("titleIn")}</em> {s("titleEnd")}
+    </h1>
+  )
   if (!isSobAvailable(snapshot)) {
     return (
       <main>
-        <section className="ed-wrap" style={{ paddingTop: "6rem", paddingBottom: "6rem" }}>
-          <div className="ed-stack" style={{ gap: "1.75rem", maxWidth: "46rem" }}>
-            <p className="ed-eyebrow">{s("eyebrow")}</p>
-            <h1 className="ed-h1">
-              {s("titleStart")} <em>{s("titleIn")}</em> {s("titleEnd")}
-            </h1>
-            <div className="ed-note" role="status">
-              <h2 className="ed-h3" style={{ marginBottom: "0.5rem" }}>{s("unavailableTitle")}</h2>
-              <p>{s("unavailableText")}</p>
+        <section className="bx-open bx-grid" style={{ rowGap: "clamp(28px, 4vw, 64px)", paddingBottom: "var(--sec)" }}>
+          <div style={at("1 / span 11")}>{title}</div>
+          <div className="bx-stack" style={at("1 / span 7")}>
+            <div className="bx-note bx-stack" role="status">
+              <h2 className="bx-h3">{s("unavailableTitle")}</h2>
+              <p>{selectedVersion ? p("archiveMissing") : s("unavailableText")}</p>
             </div>
-            <p><Link href="/data-sources" className="ed-link">{s("methodLink")} →</Link></p>
+            <div className="bx-actions">
+              {selectedVersion && <Link href="/state_of_bib" className="ed-btn ed-btn-dark">{p("backLatest")} <Arrow /></Link>}
+              <Link href="/data-sources" className="bx-link">{s("methodLink")} <Arrow /></Link>
+            </div>
           </div>
         </section>
       </main>
     )
   }
   // Pays et villes dans la langue de la page (codes ISO inchangés).
-  const { meta, headline, countryMap, topCities, ecoMix, cohort, origin } = localizeSnapshot(snapshot, locale)
-  const deltas = await loadSobDeltas(snapshot.version)
-  // Analyse IA : affichée uniquement si elle a été publiée par un administrateur.
-  const insight = await getPublishedInsight(locale)
+  const localized = localizeSnapshot(snapshot, locale)
+  const { meta, headline, countryMap, ecoMix, cohort, origin } = localized
+  const scene = sceneData(snapshot, localized)
+  // Analyse : uniquement si elle a été publiée, pour cette version et cette langue.
+  const [deltas, insight] = await Promise.all([loadSobDeltas(snapshot.version), getPublishedInsight(locale, snapshot.version)])
   const loc = intlLocale(locale)
   const nf = new Intl.NumberFormat(loc)
-  const asOf = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${headline.snapshot_date}T00:00:00Z`))
+  const signed = new Intl.NumberFormat(loc, { signDisplay: "exceptZero" })
+  const longDate = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" })
+  const asOf = longDate.format(new Date(`${headline.snapshot_date}T00:00:00Z`))
   const freshness = sobFreshness(headline.snapshot_date)
+  const shownVersion = versions.find((v) => v.provider_version === snapshot.version)
+  const archived = !!selectedVersion && shownVersion?.is_current === false
+  const cohortLabels = {
+    devs_0_1y: { short: t("m4.newcomersShort"), name: t("m4.newcomersName") },
+    devs_1_2y: { short: t("m4.apprenticedShort"), name: t("m4.apprenticedName") },
+    devs_2y_plus: { short: t("m4.eldersShort"), name: t("m4.eldersName") },
+  }
+  const movement = (m: "m1" | "m2" | "m3" | "m4" | "m5", rich = false) => (
+    <div className="sob-movement-head">
+      <div>
+        <p className="sob-section-num">{movementNum(t(`${m}.num`))}</p>
+        <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw(`${m}.title`) }} />
+      </div>
+      <div className="sob-movement-lede">
+        {rich ? <p dangerouslySetInnerHTML={{ __html: t.raw(`${m}.lede1`) }} /> : <p>{t(`${m}.lede1`)}</p>}
+        <p>{t(`${m}.lede2`)}</p>
+      </div>
+    </div>
+  )
 
   return (
     <main>
       <TrackView event="state_of_bib_view" props={{ version: meta.dataset_version || null }} />
-      <section className="ed-wrap" style={{ paddingTop: "6rem", paddingBottom: "4rem" }}>
-        <div className="ed-stack" style={{ gap: "1.75rem" }}>
-          <p className="ed-eyebrow">{s("eyebrow")}</p>
-          <h1 className="ed-h1">
-            {s("titleStart")} <em>{s("titleIn")}</em> {s("titleEnd")}
-          </h1>
-          <p className="ed-lede">{s("lede")}</p>
-          <form method="get" className="ed-stack" style={{ gap: "0.5rem", maxWidth: "24rem" }}>
-            <label htmlFor="sob-version">{s("facts.version")}</label>
-            <select id="sob-version" name="version" defaultValue={selectedVersion ?? ""} className="ed-input">
-              <option value="">{locale === "fr" ? "Dernière version publiée" : locale === "es" ? "Última versión publicada" : "Latest published version"}</option>
-              {versions.map(v => <option key={v.provider_version} value={v.provider_version}>{v.provider_version}{v.as_of_date ? ` — ${v.as_of_date}` : ""}</option>)}
-            </select>
-            <button type="submit" className="ed-link">{locale === "fr" ? "Consulter cette version" : locale === "es" ? "Ver esta versión" : "View this version"}</button>
-          </form>
-          <dl className="sob-facts">
-            <div><dt>{s("facts.asOf")}</dt><dd>{asOf}</dd></div>
-            <div><dt>{s("facts.scope")}</dt><dd>{s("facts.scopeVal", { n: meta.scope.countries_in_scope, total: SCOPE_COUNTRIES })}</dd></div>
-            <div><dt>{s("facts.version")}</dt><dd>{snapshot.version}</dd></div>
-          </dl>
-          <p className="ed-muted">{s("diaspora")} <Link href="/data-sources" className="ed-link">{s("methodLink")}</Link></p>
-          {freshness.stale && <p className="ed-note" role="note">{s("stale", { date: asOf })}</p>}
-          {origin === "fallback" && <p className="ed-note" role="note">{s("fallback")}</p>}
-        </div>
-      </section>
-      {hasVisual("sob") && (
-        <div className="ed-wrap ed-hero-media">
-          <EditorialImage name="sob" locale={locale} ratio="3x1" sizes="(max-width: 1264px) 100vw, 1200px" />
-        </div>
-      )}
 
-      <section className="ed-section ed-section-white" aria-labelledby="sob-headline">
-        <div className="ed-wrap ed-stack" style={{ gap: "2.5rem" }}>
-          <div className="ed-stack" style={{ gap: "1rem" }}>
-            <h2 id="sob-headline" className="sob-hero-number">{nf.format(headline.devs_active_28d)}</h2>
-            <p className="sob-hero-caption">
-              {t("hero.captionStart")} <b>{nf.format(headline.ecosystems)}</b> {t("hero.captionMid")} <b>{nf.format(headline.cities)}</b> {t("hero.captionMid2")} {t("hero.captionEmEnd")}
-            </p>
+      {/* Ouverture : date, version, périmètre */}
+      <section className="bx-open bx-grid" style={{ rowGap: "clamp(28px, 4vw, 64px)" }}>
+        <div style={at("1 / span 11")}>{title}</div>
+        <div className="bx-stack" style={at("1 / span 6")}>
+          <p className="bx-lede">{s("lede")}</p>
+          <p className="bx-body">{s("diaspora")}</p>
+          <Link href="/data-sources" className="bx-link">{s("methodLink")} <Arrow /></Link>
+        </div>
+        {versions.length > 0 && (
+          <form method="get" className="bx-version" style={at("8 / span 5")}>
+            {filterParams(query).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+            <label htmlFor="sob-version">{p("choose")}</label>
+            <div>
+              <select id="sob-version" name="version" defaultValue={selectedVersion ?? ""} className="ed-input">
+                <option value="">{p("latest")}</option>
+                {versions.map((v) => <option key={v.provider_version} value={v.provider_version}>{v.as_of_date ? `${longDate.format(new Date(`${v.as_of_date}T00:00:00Z`))} · ` : ""}{v.provider_version}</option>)}
+              </select>
+              <button type="submit" className="ed-btn ed-btn-dark">{p("view")}</button>
+            </div>
+          </form>
+        )}
+        <dl className="sob-facts">
+          <div><dt>{s("facts.asOf")}</dt><dd>{asOf}</dd></div>
+          {snapshot.publishedAt && <div><dt>{p("publishedOn")}</dt><dd>{longDate.format(new Date(snapshot.publishedAt))}</dd></div>}
+          <div><dt>{s("facts.scope")}</dt><dd>{s("facts.scopeVal", { n: meta.scope.countries_in_scope, total: SCOPE_COUNTRIES })}</dd></div>
+          <div><dt>{s("facts.version")}</dt><dd>{snapshot.version}</dd></div>
+        </dl>
+        {(archived || freshness.stale || origin === "fallback") && (
+          <div className="bx-stack">
+            {archived && <p className="bx-note" role="note">{p("archive")} <Link href="/state_of_bib" style={{ textDecoration: "underline", textUnderlineOffset: "4px" }}>{p("backLatest")}</Link></p>}
+            {freshness.stale && <p className="bx-note" role="note">{s("stale", { date: asOf })}</p>}
+            {origin === "fallback" && <p className="bx-note" role="note">{s("fallback")}</p>}
           </div>
-          <div className="ed-stats">
-            <div className="ed-stat"><strong>{nf.format(headline.commits_lifetime)}</strong><span>{(await getTranslations({ locale, namespace: "Site.home" }))("kpi.commits")}</span></div>
-            <div className="ed-stat"><strong>{nf.format(headline.countries)}</strong><span>{t("hero.stat2Sub")}</span></div>
-            <div className="ed-stat"><strong>{nf.format(headline.ecosystems)}</strong><span>{t("hero.stat3Sub")}</span></div>
+        )}
+      </section>
+
+      {/* Lecture immédiate */}
+      <section className="bx-paper bx-wrap bx-sec" aria-labelledby="sob-headline">
+        <div className="bx-grid" style={{ alignItems: "end" }}>
+          <h2 id="sob-headline" className="sob-hero-number" style={at("1 / span 7")}><AnimatedNumber value={headline.devs_active_28d} locale={loc} /></h2>
+          <p className="sob-hero-caption" style={at("8 / span 5")}>
+            {t("hero.captionStart")} <b>{nf.format(headline.ecosystems)}</b> {t("hero.captionMid")} <b>{nf.format(headline.cities)}</b> {t("hero.captionMid2")} {t("hero.captionEmEnd")}
+          </p>
+          <div className="bx-facts sob-headline-facts">
+            <div className="bx-fact"><span className="bx-num">{nf.format(headline.commits_lifetime)}</span><span>{home("kpi.commits")}</span></div>
+            <div className="bx-fact"><span className="bx-num">{nf.format(headline.countries)}</span><span>{home("kpi.countries")}</span></div>
+            <div className="bx-fact"><span className="bx-num">{nf.format(headline.ecosystems)}</span><span>{home("kpi.ecosystems")}</span></div>
+            <div className="bx-fact"><span className="bx-num">{nf.format(headline.cities)}</span><span>{home("kpi.cities")}</span></div>
           </div>
-          <p className="ed-muted">{s("updated")}</p>
-          {deltas.length > 0 && (
-            <div className="ed-stack" style={{ gap: "0.75rem" }}>
-              <h3 className="ed-h3">{locale === "fr" ? "Évolution depuis la version précédente" : locale === "es" ? "Cambios desde la versión anterior" : "Changes since previous version"}</h3>
+          <p className="bx-meta">{s("updated")}</p>
+        </div>
+        {deltas.length > 0 && (
+          <div className="bx-grid" style={{ marginTop: "clamp(40px, 5vw, 88px)" }}>
+            <h3 className="bx-h3" style={at("1 / span 4")}>{p("deltasTitle")}</h3>
+            <div className="bx-table-scroll sob-deltas" style={at("5 / span 8")} tabIndex={0} role="region" aria-label={p("deltasTitle")}>
               <table className="sob-trend-table">
                 <thead><tr>
-                  <th>{locale === "fr" ? "Indicateur" : locale === "es" ? "Indicador" : "Metric"}</th>
-                  <th>{locale === "fr" ? "Avant" : locale === "es" ? "Antes" : "Previous"}</th>
-                  <th>{locale === "fr" ? "Actuel" : locale === "es" ? "Actual" : "Current"}</th>
-                  <th>{locale === "fr" ? "Écart" : locale === "es" ? "Diferencia" : "Difference"}</th>
+                  <th scope="col">{p("indicator")}</th>
+                  <th scope="col">{p("previous")}</th>
+                  <th scope="col">{p("current")}</th>
+                  <th scope="col">{p("difference")}</th>
                 </tr></thead>
-                <tbody>{deltas.map(d => <tr key={d.metric_key}>
-                  <td>{d.metric_key.replaceAll("_", " ")}</td>
-                  <td>{d.previous_value == null ? "—" : nf.format(d.previous_value)}</td>
-                  <td>{d.current_value == null ? "—" : nf.format(d.current_value)}</td>
-                  <td>{d.delta == null ? d.change_kind : nf.format(d.delta)}</td>
-                </tr>)}</tbody>
+                <tbody>{deltas.map((d) => (
+                  <tr key={d.metric_key}>
+                    <td>{p.has(`metrics.${d.metric_key}`) ? p(`metrics.${d.metric_key}`) : d.metric_key.replaceAll("_", " ")}</td>
+                    <td>{d.previous_value == null ? "—" : nf.format(d.previous_value)}</td>
+                    <td>{d.current_value == null ? "—" : nf.format(d.current_value)}</td>
+                    <td>{d.delta == null ? p(`kinds.${d.change_kind}`) : signed.format(d.delta)}</td>
+                  </tr>
+                ))}</tbody>
               </table>
             </div>
-          )}
-          <div className="ed-stack" style={{ gap: "1rem" }}>
-            <h3 className="ed-h3">{s("trendTitle")}</h3>
-            <SobTrend points={trend} locale={loc} label={s("trendLabel")} emptyNote={s("trendEmpty")} />
           </div>
-        </div>
+        )}
       </section>
-
-      {insight && (
-        <section className="ed-section" aria-labelledby="sob-analysis">
-          <div className="ed-wrap-narrow ed-stack" style={{ gap: "1.25rem" }}>
-            <p className="ed-eyebrow">{s("analysis")}</p>
-            <h2 id="sob-analysis" className="ed-h2">{insight.content.title}</h2>
-            <div className="ed-prose" style={{ whiteSpace: "pre-line" }}>{insight.content.rendered_body}</div>
-            {insight.content.limitations && <p className="ed-note">{insight.content.limitations}</p>}
-            <p className="ed-muted">
-              {insight.sources[0]?.as_of_date} — {s("analysisNote")}
-            </p>
-          </div>
-        </section>
-      )}
 
       <SobExplorerProvider
         months={ecoMix.months}
         countries={countryMap.map((c) => c.iso_a3)}
         ecosystems={ecoMix.ecosystems.map((e) => e.id)}
       >
-      <div className="sob-sticky-filters">
-        <div className="ed-wrap">
-          <SobPeriodBar />
-        </div>
-      </div>
-      <section className="ed-section">
-        <div className="ed-wrap">
-          <div className="sob-movement-head">
-            <div>
-              <p className="sob-section-num">{movementNum(t("m1.num"))}</p>
-              <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw("m1.title") }} />
+        {/* Relief de l'activité */}
+        <section className="bx-stone bx-sec" aria-labelledby="sob-relief">
+          <div className="bx-wrap bx-grid" style={{ alignItems: "end" }}>
+            <h2 id="sob-relief" className="bx-h2" style={at("1 / span 7")} dangerouslySetInnerHTML={{ __html: p.raw("relief.title") as string }} />
+            <p className="bx-body" style={at("8 / span 5")}>{p("relief.text")}</p>
+          </div>
+          <SobRelief countries={scene.countries} />
+        </section>
+
+        {/* Évolution : série de toutes les versions publiées */}
+        <section className="bx-wrap bx-sec" aria-labelledby="sob-trend">
+          <div className="bx-grid">
+            <div className="bx-stack" style={at("1 / span 4")}>
+              <h2 id="sob-trend" className="bx-h2 bx-h2-md">{s("trendTitle")}</h2>
+              <p className="bx-body">{s("trendLabel")}</p>
             </div>
-            <div className="sob-movement-lede">
-              <p>{t("m1.lede1")}</p>
-              <p>{t("m1.lede2")}</p>
+            <div style={at("5 / span 8")}>
+              <SobTrend
+                points={trend}
+                locale={loc}
+                labels={{ metric: s("trendLabel"), empty: s("trendEmpty"), table: p("table"), date: s("facts.asOf"), scope: p("trendScope"), axis: p.raw("trendAxis") as string }}
+              />
             </div>
           </div>
+        </section>
+
+        {insight && (
+          <section className="bx-paper bx-wrap bx-sec" aria-labelledby="sob-analysis">
+            <div className="bx-grid">
+              <div className="bx-stack" style={at("1 / span 5")}>
+                <p className="bx-eyebrow">{s("analysis")}</p>
+                <h2 id="sob-analysis" className="bx-h2 bx-h2-md">{insight.content.title}</h2>
+                <p className="bx-meta">{insight.sources[0]?.as_of_date && `${insight.sources[0].as_of_date} · `}{s("analysisNote")}</p>
+              </div>
+              <div className="bx-stack" style={at("7 / span 6")}>
+                <div className="bx-body" style={{ whiteSpace: "pre-line" }}>{insight.content.rendered_body}</div>
+                {insight.content.limitations && <p className="bx-note">{insight.content.limitations}</p>}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <div className="sob-sticky-filters">
+          <div className="bx-wrap"><SobPeriodBar /></div>
+        </div>
+
+        {/* Mouvement 1 : globe, puis la même donnée à plat */}
+        <section className="bx-wrap" style={{ paddingTop: "var(--sec)", paddingBottom: "clamp(24px, 3vw, 48px)" }}>{movement("m1")}</section>
+        <section id="globe" className="bx-dark" aria-label={p("globe.label", { what: p("globe.countries") })}>
+          <SobGlobe countries={scene.countries} cities={scene.cities} asOf={asOf} />
+        </section>
+        <section className="bx-wrap bx-sec" aria-labelledby="sob-flat">
+          <h3 id="sob-flat" className="bx-h3" style={{ marginBottom: "1.75rem" }}>{p("globe.flat")}</h3>
           <SobMap map={countryMap} />
-        </div>
-      </section>
+        </section>
 
-      <section className="ed-section ed-section-white">
-        <div className="ed-wrap">
-          <div className="sob-movement-head">
-            <div>
-              <p className="sob-section-num">{movementNum(t("m2.num"))}</p>
-              <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw("m2.title") }} />
-            </div>
-            <div className="sob-movement-lede">
-              <p dangerouslySetInnerHTML={{ __html: t.raw("m2.lede1") }} />
-              <p>{t("m2.lede2")}</p>
-            </div>
-          </div>
-          <div className="sob-cities">
-            {(() => {
-              const max = Math.max(...topCities.map(c => c.devs_active_28d))
-              return topCities.map(c => (
-                <div key={c.city} className="sob-city-row">
-                  <div className="sob-city-rank">{String(c.rank).padStart(2, "0")}</div>
-                  <div className="sob-city-name">{c.city}<em>{c.country}</em></div>
-                  <div
-                    className="sob-city-bar"
-                    style={{ width: `${((c.devs_active_28d / max) * 100).toFixed(1)}%` }}
-                  />
-                  <div className="sob-city-count"><b>{nf.format(c.devs_active_28d)}</b> {t("m2.devs")}</div>
-                </div>
-              ))
-            })()}
-          </div>
-        </div>
-      </section>
+        {/* Mouvement 2 : villes */}
+        <section className="bx-paper bx-wrap bx-sec">
+          {movement("m2", true)}
+          <SobCities cities={scene.cities} />
+        </section>
 
-      <section className="ed-section">
-        <div className="ed-wrap">
-          <div className="sob-movement-head">
-            <div>
-              <p className="sob-section-num">{movementNum(t("m3.num"))}</p>
-              <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw("m3.title") }} />
-            </div>
-            <div className="sob-movement-lede">
-              <p>{t("m3.lede1")}</p>
-              <p>{t("m3.lede2")}</p>
-            </div>
-          </div>
+        {/* Mouvement 3 : écosystèmes */}
+        <section className="bx-dark bx-wrap bx-sec">
+          {movement("m3")}
+          <SobEcoField ecosystems={ecoMix.ecosystems} />
+        </section>
+        <section className="bx-wrap bx-sec">
           <LazyMount minHeight={760}>
             <SobEcosystems ecosystems={ecoMix.ecosystems} months={ecoMix.months} />
           </LazyMount>
-        </div>
-      </section>
+        </section>
 
-      <section className="ed-section ed-section-white">
-        <div className="ed-wrap">
-          <div className="sob-movement-head">
-            <div>
-              <p className="sob-section-num">{movementNum(t("m4.num"))}</p>
-              <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw("m4.title") }} />
-            </div>
-            <div className="sob-movement-lede">
-              <p>{t("m4.lede1")}</p>
-              <p>{t("m4.lede2")}</p>
-            </div>
-          </div>
+        {/* Mouvement 4 : ancienneté */}
+        <section className="bx-paper bx-wrap bx-sec">
+          {movement("m4")}
+          <SobStrata cohort={cohort} labels={cohortLabels} />
           <LazyMount minHeight={520}>
-            <SobCohort
-              cohort={cohort}
-              labels={{
-                devs_0_1y: { short: t("m4.newcomersShort"), name: t("m4.newcomersName") },
-                devs_1_2y: { short: t("m4.apprenticedShort"), name: t("m4.apprenticedName") },
-                devs_2y_plus: { short: t("m4.eldersShort"), name: t("m4.eldersName") },
-              }}
-            />
+            <SobCohort cohort={cohort} labels={cohortLabels} />
           </LazyMount>
-        </div>
-      </section>
-
+        </section>
       </SobExplorerProvider>
 
-      <section className="ed-section">
-        <div className="ed-wrap">
-          <div className="sob-movement-head">
-            <div>
-              <p className="sob-section-num">{movementNum(t("m5.num"))}</p>
-              <h2 className="sob-movement-title" dangerouslySetInnerHTML={{ __html: t.raw("m5.title") }} />
-            </div>
-            <div className="sob-movement-lede">
-              <p>{t("m5.lede1")}</p>
-              <p>{t("m5.lede2")}</p>
-            </div>
-          </div>
-          <div className="sob-method-grid">
-            <div className="sob-method-col sees">
-              <h4>{t("m5.seesHeading")}</h4>
+      {/* Mouvement 5 : ce que les données montrent et ne montrent pas */}
+      <section className="bx-stone bx-wrap bx-sec">
+        {movement("m5")}
+        <div className="sob-method-grid">
+          {(["sees", "doesnt"] as const).map((k) => (
+            <div key={k} className={`sob-method-col ${k}`}>
+              <h3 className="bx-h3">{t(`m5.${k}Heading`).replace(/^[✓✕]\s*/, "")}</h3>
               <ul>
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.sees1") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.sees2") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.sees3") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.sees4") }} />
+                {([1, 2, 3, 4] as const).map((n) => <li key={n} dangerouslySetInnerHTML={{ __html: t.raw(`m5.${k}${n}`) }} />)}
               </ul>
             </div>
-            <div className="sob-method-col doesnt">
-              <h4>{t("m5.doesntHeading")}</h4>
-              <ul>
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.doesnt1") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.doesnt2") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.doesnt3") }} />
-                <li dangerouslySetInnerHTML={{ __html: t.raw("m5.doesnt4") }} />
-              </ul>
-            </div>
-          </div>
-          <p style={{ marginTop: "2.5rem" }}><Link href="/data-sources" className="ed-link">{s("methodLink")} →</Link></p>
+          ))}
+        </div>
+        <div className="bx-actions" style={{ marginTop: "clamp(32px, 4vw, 64px)" }}>
+          <Link href="/data-sources" className="ed-btn ed-btn-dark">{s("methodLink")} <Arrow /></Link>
+          <Link href="/#newsletter" className="bx-link">{p("newsletter")} <Arrow /></Link>
         </div>
       </section>
-
     </main>
   )
 }

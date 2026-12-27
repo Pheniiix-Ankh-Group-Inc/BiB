@@ -55,7 +55,7 @@ function EcoTimeline({ ecosystems, months }: { ecosystems: SobEcosystem[]; month
 
   const H = width < 560 ? 280 : 340
   const narrow = width < 560
-  const m = { top: 16, right: narrow ? 16 : 96, bottom: 56, left: 48 }
+  const m = { top: 16, right: narrow ? 16 : 176, bottom: 56, left: 48 }
   const [i0, i1] = monthRange(months, filters.from, filters.to)
   const shown = useMemo(() => months.slice(i0, i1 + 1), [months, i0, i1])
   const cursorRef = useRef<number | null>(null)
@@ -220,7 +220,7 @@ function EcoTimeline({ ecosystems, months }: { ecosystems: SobEcosystem[]; month
           <g aria-hidden="true" className="sob-end-labels">
             {endLabels.map((l) => (
               <text key={l.id} x={width - m.right + 8} y={l.y} dy="0.32em" className={highlighted === l.id ? "is-current" : highlighted !== null ? "is-dim" : undefined}>
-                {l.name}
+                {l.name.length > 24 ? `${l.name.slice(0, 23)}…` : l.name}
               </text>
             ))}
           </g>
