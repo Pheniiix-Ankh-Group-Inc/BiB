@@ -11,8 +11,8 @@ import { Bodoni_Moda, Cormorant_Garamond, Inter } from "next/font/google"
 // Bodoni Moda (grands titres), Cormorant Garamond (titres et citations), Inter (texte), servies localement
 // par next/font (compatible avec la CSP « font-src 'self' »).
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
-const serif = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-serif", display: "swap", weight: ["500"], style: ["normal", "italic"] })
-const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-display", display: "swap", style: ["normal", "italic"] })
+const serif = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-serif", display: "swap", weight: ["500"], style: ["normal", "italic"], preload: false })
+const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["400"], style: ["normal", "italic"] })
 
 
 type Props = {
