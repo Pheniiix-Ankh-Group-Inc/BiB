@@ -22,8 +22,9 @@ describe("dependency supply chain", () => {
     const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8")
     const lock = readFileSync(join(root, "pnpm-lock.yaml"), "utf8")
     expect(workspace).toContain('"next-intl@4.15.1>@parcel/watcher": "-"')
-    expect(workspace).toContain('"@typescript-eslint/typescript-estree>minimatch": "^11.0.1"')
-    expect(lock).toContain("minimatch@11.0.9:")
+    expect(workspace).toContain('"@typescript-eslint/typescript-estree>minimatch": "^11.0.10"')
+    expect(lock).not.toContain("minimatch@11.0.9:")
+    expect(lock).not.toContain("cross-spawn@7.0.6:")
     expect(lock).not.toContain("minimatch@10.2.6:")
     // pnpm regenerates lockfile overrides as unquoted YAML keys.
     expect(lock).toContain("next-intl@4.15.1>@parcel/watcher: '-'")

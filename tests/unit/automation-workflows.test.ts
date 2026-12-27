@@ -53,16 +53,12 @@ describe("BIB automation workflow contracts", () => {
     expect(code).not.toContain('str("NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY")')
   })
 
-  it("temporary picomatch exception remains single-GHSA, expiring, and dev-only", () => {
+  it("runs both dependency audits without any allowlisted advisory", () => {
     const workspace = readFileSync(join(process.cwd(), "pnpm-workspace.yaml"), "utf8")
     const ci = workflow("ci.yml")
-    const exceptions = [...workspace.matchAll(/^\s+- (GHSA-[a-z0-9-]+)\s*$/gm)].map((m) => m[1])
-    expect(exceptions).toEqual(["GHSA-fc5q-39xc-vjpf"])
+    expect(workspace).not.toMatch(/auditConfig|ignoreGhsas|ignoreCves|GHSA-/)
     expect(ci).toContain("pnpm audit --prod --audit-level=high")
     expect(ci).toContain("pnpm audit --audit-level=low")
-    expect(ci).toContain("pnpm why picomatch --prod --depth 100")
-    expect(ci).toContain('expiry="2026-12-17"')
-    expect(ci).toContain("::warning title=Temporary security exception")
   })
 
   it("Luma runs every ten minutes on main and couples manual URLs and secrets", () => {
