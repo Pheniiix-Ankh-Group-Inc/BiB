@@ -450,7 +450,7 @@ a.bx-row:hover .bx-h3 { color: var(--accent); }
 .bx-field-wrap { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gap) clamp(32px, 5vw, 96px); align-items: end; }
 .bx-field { position: relative; width: 100%; max-height: 900px; }
 .bx-node { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; padding: 8%; border: 1px solid rgba(216, 199, 164, 0.28); border-radius: 50%; background: radial-gradient(circle at 34% 28%, #4B4740 0%, #2B2925 46%, #1A1917 100%); color: var(--on-dark); font: 500 clamp(0.75rem, 1.05vw, 1rem)/1.25 var(--font-sans), sans-serif; text-align: center; cursor: pointer; transition: border-color 0.2s, color 0.2s, background-color 0.2s; }
-.bx-node span { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.bx-node span { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: break-word; hyphens: auto; }
 .bx-node small { font-size: 0.8125rem; font-weight: 400; color: var(--on-dark-2); }
 .bx-node:hover { border-color: var(--gold-light); }
 .bx-node[aria-pressed="true"] { background: radial-gradient(circle at 34% 28%, #E2C68C 0%, #C9A45C 48%, #8A6A2F 100%); color: var(--blanc); border-color: var(--gold-light); }
@@ -577,4 +577,3 @@ a.bx-row:hover .bx-h3 { color: var(--accent); }
   .sob-headline-facts { display: grid; grid-template-columns: 1fr 1fr; }
 }
 .pub .legal-section p a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 767px) { .bx-node { font-size: 0.6875rem; hyphens: auto; overflow-wrap: normal; } }
