@@ -64,6 +64,8 @@ def make_lot(directory: Path, version: str, *, snapshot: str = "2026-10-28", sca
     axis.reverse()
     eco["months"] = axis
     cohort["months"] = axis
+    for i, e in enumerate(eco["ecosystems"]):  # noms fictifs : la copie du dépôt ne contient que des regroupements techniques
+        e["name"] = f"Écosystème de test {i}"
     if scale != 1.0:
         for e in eco["ecosystems"]:
             e["series_devs"][-1] = int(round(e["series_devs"][-1] * scale))

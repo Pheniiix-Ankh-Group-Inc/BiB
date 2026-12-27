@@ -110,6 +110,20 @@ class OfflineBuildTest(unittest.TestCase):
             self.assertEqual(validate_output_dir(d), [])
             self.assertEqual(consistency_anomalies(d), [])
 
+    def test_technical_groupings_are_never_ecosystems(self):
+        con = make_db()
+        technical = ["[Current and Candidates] All Crypto", "[Current and Candidates] Classifier", "All Web3 Ecosystems",
+                     "__dup__All Web3 Ecosystems and its Candidates (2023-06-16)", "Website Release Cohort",
+                     "cohort_snapshot_20250629_200819", "cohort_snapshot_20250629_200600.json", ""]
+        for i, name in enumerate(technical):
+            con.execute("INSERT INTO ecosystems VALUES (?, ?)", (100 + i, name))
+            for dev in (1, 2, 4, 5):
+                con.execute("INSERT INTO eco_developer_activities VALUES (?, ?, '2026-10-25')", (dev, 100 + i))
+        _, headline, _, _, eco, _, _ = self.build(con)
+        # Plus gros que les vrais écosystèmes, ils occupaient tout le classement.
+        self.assertEqual({e["name"] for e in eco["ecosystems"]}, {"Alpha", "Beta"})
+        self.assertEqual(headline["ecosystems"], 2)
+
     def test_alternate_developer_id_column_is_resolved(self):
         _, headline, *_ = self.build(make_db(location_dev_col="developer_id"))
         self.assertEqual(headline["devs_active_28d"], 4)

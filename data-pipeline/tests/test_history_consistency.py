@@ -168,6 +168,18 @@ class StricterConsistencyTests(unittest.TestCase):
 
         return " | ".join(consistency_anomalies(self.tmp))
 
+    def test_technical_ecosystem_names_are_refused_since_2026_12_1(self):
+        def rename(eco):
+            for i, e in enumerate(eco["ecosystems"]):
+                e["name"] = f"Écosystème de test {i}"
+
+        # Versions antérieures : figées, toujours lisibles.
+        self.assertEqual(validate_output_dir(self.tmp), [])
+        self.edit("meta.json", lambda m: m.update(pipeline_version="2026.12.1"))
+        self.assertTrue(any("regroupement technique" in e for e in validate_output_dir(self.tmp)))
+        self.edit("ecosystem_mix.json", rename)
+        self.assertEqual(validate_output_dir(self.tmp), [])
+
     def test_duplicate_city(self):
         self.edit("top_cities.json", lambda c: c.append(dict(c[0])))
         self.assertIn("doublon", self.problems())

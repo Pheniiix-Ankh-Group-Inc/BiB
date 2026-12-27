@@ -107,9 +107,7 @@ def decide(remote: str, fp: str, rows: list[dict], failed_builds: int = 0, now: 
     match = (same or legacy or [None])[0]
     if match is None:
         # Même numéro de version, contenu différent : correction du fournisseur.
-        revisions = [r["provider_version"] for r in rows if r["provider_version"].startswith(f"{remote}-r")]
-        n = max([int(v.rsplit("-r", 1)[1]) for v in revisions if v.rsplit("-r", 1)[1].isdigit()] or [1]) + 1
-        return True, f"{remote}-r{n}", "correction détectée (même version, empreinte différente)"
+        return True, next_revision(remote, rows), "correction détectée (même version, empreinte différente)"
     status, version = match["status"], match["provider_version"]
     pipeline_changed = bool(match.get("pipeline_version")) and match["pipeline_version"] != PIPELINE_VERSION
     if status in ("detected", "processing"):
@@ -136,6 +134,26 @@ def decide(remote: str, fp: str, rows: list[dict], failed_builds: int = 0, now: 
             return True, version, f"quarantaine : nouvelle tentative automatique ({attempts + 1}/{MAX_BLOCKED_ATTEMPTS})"
         return False, version, f"quarantaine : prochaine tentative automatique {BLOCKED_RETRY_HOURS:g} h après la précédente"
     return False, version, f"version connue (statut {status})"
+
+
+def next_revision(remote: str, rows: list[dict]) -> str:
+    """Prochaine révision <version>-rN d'une version du fournisseur."""
+    revisions = [r["provider_version"].rsplit("-r", 1)[1] for r in rows if r["provider_version"].startswith(f"{remote}-r")]
+    return f"{remote}-r{max([int(v) for v in revisions if v.isdigit()] or [1]) + 1}"
+
+
+def forced_version(remote: str, version: str, rows: list[dict]) -> str:
+    """Version logique d'une reconstruction forcée.
+
+    Une version publiée est figée : la reconstruire sous le même nom serait
+    ignorée à l'ingestion. Si le pipeline a changé depuis, le résultat est
+    publié comme une révision ; sinon, le nom est conservé.
+    """
+    status = {r["provider_version"]: r["status"] for r in rows}
+    built_now = any(r.get("pipeline_version") == PIPELINE_VERSION for r in rows)
+    if status.get(version) in ("published", "superseded") and not built_now:
+        return next_revision(remote, rows)
+    return version
 
 
 def interval_elapsed(last_check: datetime | None, now: datetime, hours: float = CHECK_INTERVAL_HOURS) -> bool:
@@ -246,11 +264,12 @@ def main() -> int:
         rows = [] if known != remote else [{
             "provider_version": str(meta.get("dataset_version")), "status": "published",
             "source_fingerprint": meta.get("source_fingerprint"),
+            "pipeline_version": meta.get("pipeline_version"),
         }]
         needs, version, reason = decide(remote, fp, rows)
 
     if os.environ.get("SOB_FORCE_BUILD", "").strip() == "true":
-        needs, reason = True, "reconstruction forcée"
+        needs, reason, version = True, "reconstruction forcée", forced_version(remote, version, rows)
 
     emit(needs_build="true" if needs else "false", version=version, source_version=remote, fingerprint=fp, reason=reason,
          checked="true")
