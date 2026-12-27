@@ -5,15 +5,17 @@ import type { MediaView } from "./types"
 
 /**
  * Galerie : vignettes chargées en différé ; un clic ouvre la photo en grand
- * dans une boîte de dialogue native (fermeture par Échap ou bouton).
+ * dans une boîte de dialogue native (focus retenu, fermeture par Échap ou
+ * bouton, flèches gauche et droite pour parcourir).
  */
-export function Gallery({ items, closeLabel }: { items: { media: MediaView; caption: string }[]; closeLabel: string }) {
+export function Gallery({ items, labels }: { items: { media: MediaView; caption: string }[]; labels: { close: string; previous: string; next: string } }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [current, setCurrent] = useState<number | null>(null)
   const open = (i: number) => {
     setCurrent(i)
     dialogRef.current?.showModal()
   }
+  const step = (d: number) => setCurrent((c) => (c === null ? c : (c + d + items.length) % items.length))
   const item = current !== null ? items[current] : null
 
   return (
@@ -37,6 +39,11 @@ export function Gallery({ items, closeLabel }: { items: { media: MediaView; capt
         ref={dialogRef}
         onClose={() => setCurrent(null)}
         className="ed-dialog"
+        aria-label={item ? item.media.alt || item.caption : undefined}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") step(-1)
+          if (e.key === "ArrowRight") step(1)
+        }}
       >
         {item && (
           <figure style={{ margin: 0 }}>
@@ -48,8 +55,15 @@ export function Gallery({ items, closeLabel }: { items: { media: MediaView; capt
             </figcaption>
           </figure>
         )}
-        <form method="dialog" style={{ padding: "0 1rem 1rem" }}>
-          <button className="ed-btn ed-btn-line" type="submit">{closeLabel}</button>
+        <form method="dialog" className="ed-dialog-tools">
+          {items.length > 1 && (
+            <>
+              <button className="ed-btn ed-btn-line" type="button" onClick={() => step(-1)} aria-label={labels.previous}>←</button>
+              <span className="ed-muted" aria-live="polite">{current === null ? "" : `${current + 1} / ${items.length}`}</span>
+              <button className="ed-btn ed-btn-line" type="button" onClick={() => step(1)} aria-label={labels.next}>→</button>
+            </>
+          )}
+          <button className="ed-btn ed-btn-line" type="submit">{labels.close}</button>
         </form>
       </dialog>
     </>

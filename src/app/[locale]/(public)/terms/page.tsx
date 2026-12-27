@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { LegalPage } from "@/components/pages/LegalPage"
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -13,36 +13,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function TermsPage() {
   const t = useTranslations("terms")
 
+  const sections = (["publisher", "hosting", "ip", "liability", "financial", "law", "modifications", "contact"] as const).map((k) => ({ id: k, title: t(`sections.${k}.title`) }))
+
   return (
-    <section className="section">
-      <div className="wrap-sm">
-
-        {/* Header */}
-        <div
-          style={{
-            marginBottom: "4rem",
-            paddingBottom: "2rem",
-            borderBottom: "1px solid var(--border)"
-          }}
-        >
-          <Link href="/" className="label">
-            ← {t("header.back")}
-          </Link>
-
-          <h1 className="heading-md">
-            {t("header.title")}
-          </h1>
-
-          <p className="text-xs" style={{ marginTop: "1rem" }}>
-            {t("header.lastUpdated")}
-          </p>
-        </div>
-
-        {/* Content */}
-        <div className="legal-content">
+    <LegalPage title={t("header.title")} updated={t("header.lastUpdated")} sections={sections}>
 
           {/* 1. Publisher */}
-          <div className="legal-section">
+          <section id="publisher" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.publisher.title")}
             </h2>
@@ -80,10 +57,10 @@ export default function TermsPage() {
                 {t("sections.publisher.content.representative")}
               </strong>
             </p>
-          </div>
+          </section>
 
           {/* 2. Hosting */}
-          <div className="legal-section">
+          <section id="hosting" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.hosting.title")}
             </h2>
@@ -120,10 +97,10 @@ export default function TermsPage() {
               <br />
               AWS
             </p>
-          </div>
+          </section>
 
           {/* 3. IP */}
-          <div className="legal-section">
+          <section id="ip" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.ip.title")}
             </h2>
@@ -135,10 +112,10 @@ export default function TermsPage() {
             <p className="text-base" style={{ marginTop: "1rem" }}>
               {t("sections.ip.p2")}
             </p>
-          </div>
+          </section>
 
           {/* 4. Liability */}
-          <div className="legal-section">
+          <section id="liability" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.liability.title")}
             </h2>
@@ -150,10 +127,10 @@ export default function TermsPage() {
             <p className="text-base" style={{ marginTop: "1rem" }}>
               {t("sections.liability.p2")}
             </p>
-          </div>
+          </section>
 
           {/* 5. Financial */}
-          <div className="legal-section">
+          <section id="financial" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.financial.title")}
             </h2>
@@ -165,10 +142,10 @@ export default function TermsPage() {
             <p className="text-base" style={{ marginTop: "1rem" }}>
               {t("sections.financial.p2")}
             </p>
-          </div>
+          </section>
 
           {/* 6. Law */}
-          <div className="legal-section">
+          <section id="law" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.law.title")}
             </h2>
@@ -176,10 +153,10 @@ export default function TermsPage() {
             <p className="text-base">
               {t("sections.law.p1")}
             </p>
-          </div>
+          </section>
 
           {/* 7. Modifications */}
-          <div className="legal-section">
+          <section id="modifications" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.modifications.title")}
             </h2>
@@ -187,10 +164,10 @@ export default function TermsPage() {
             <p className="text-base">
               {t("sections.modifications.p1")}
             </p>
-          </div>
+          </section>
 
           {/* 8. Contact */}
-          <div className="legal-section">
+          <section id="contact" className="legal-section">
             <h2 className="legal-heading">
               {t("sections.contact.title")}
             </h2>
@@ -204,22 +181,7 @@ export default function TermsPage() {
                 contact@anbachain.org
               </a>
             </p>
-          </div>
-
-        </div>
-
-        {/* Footer */}
-        <div
-          style={{
-            marginTop: "4rem",
-            paddingTop: "2rem",
-            borderTop: "1px solid var(--border)",
-            display: "flex",
-            gap: "2rem",
-            flexWrap: "wrap"
-          }}
-        />
-      </div>
-    </section>
+          </section>
+    </LegalPage>
   )
 }

@@ -3,13 +3,15 @@ import type { Metadata } from "next"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { getPublishedEvents } from "@/lib/events/queries"
 import { getPublishedStories } from "@/lib/stories/queries"
-import { splitByTiming, eventTiming } from "@/lib/events/temporal"
+import { splitByTiming, eventTiming, formatEventDate } from "@/lib/events/temporal"
 import { intlLocale } from "@/lib/content/locales"
 import { eventText } from "@/lib/events/text"
 import { EVENT_STATUSES, filterByStatus, localDay, monthGrid, paginate, parseEventFilters, shiftMonth, yearsOf, type EventFilters } from "@/lib/events/calendar"
 import { EventCard } from "@/components/events/EventCard"
-import { EditorialImage, hasVisual } from "@/components/ui/EditorialImage"
-import { getLumaEmbedUrl } from "@/lib/luma"
+import { Arrow } from "@/components/editorial/Arrow"
+import { at } from "@/components/editorial/layout"
+import { EditorialImage, visualCaption } from "@/components/ui/EditorialImage"
+import { getLumaEmbedUrl, normalizeLumaUrl } from "@/lib/luma"
 import { env } from "@/lib/env"
 import type { EventRecord } from "@/lib/events/types"
 
@@ -47,6 +49,7 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: "Events" })
   const s = await getTranslations({ locale, namespace: "Site.events" })
   const about = await getTranslations({ locale, namespace: "Site.about" })
+  const x = await getTranslations({ locale, namespace: "Pub.events" })
   const [{ configured, events }, { stories }] = await Promise.all([getPublishedEvents(), getPublishedStories()])
   const storyByEvent = new Map(stories.filter((st) => st.event_id).map((st) => [st.event_id as string, st.slug]))
   const loc = intlLocale(locale)
@@ -56,6 +59,13 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
   const { upcoming, ongoing, past } = splitByTiming(filtered)
   const pastPage = paginate(past, f.page)
   const years = yearsOf(events)
+  // Rendez-vous mis en avant : en cours, sinon le prochain. Indépendant des filtres.
+  const all = splitByTiming(events)
+  const next = [...all.ongoing, ...all.upcoming].find((e) => e.source_status !== "cancelled") ?? null
+  const nextText = next ? eventText(next, locale) : null
+  const nextLuma = next ? normalizeLumaUrl(next.luma_url) : null
+  const nextPlace = next ? [next.mode === "online" ? t("online") : next.mode === "hybrid" ? t("hybrid") : t("inPerson"), next.city ?? next.source_location].filter(Boolean).join(" · ") : ""
+  const isFiltered = f.status !== "tous" || !!f.year
 
   const viewTabs = (
     <nav className="ev-tabs" aria-label={s("views")}>
@@ -84,6 +94,7 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
         </label>
       )}
       <button type="submit" className="ed-btn ed-btn-line">{s("apply")}</button>
+      {isFiltered && <Link href={{ pathname: "/evenements", query: query(f, { status: "tous", year: null, page: 1 }) }} className="ed-link">{x("reset")}</Link>}
     </form>
   )
 
@@ -110,18 +121,35 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
 
   return (
     <main>
-      <section className="ed-wrap ed-grid-12" style={{ paddingTop: "7rem", paddingBottom: "3rem", alignItems: "end" }}>
-        <div className={hasVisual("events") ? "ed-col-7 ed-stack" : "ed-col-12 ed-stack"}>
-          <p className="ed-eyebrow">{t("eyebrow")}</p>
-          <h1 className="ed-h1">{s("title")}</h1>
-          <p className="ed-lede">{t("intro")}</p>
+      <section className="bx-cover bx-cover-low" aria-labelledby="events-title">
+        <EditorialImage name="events" locale={locale} ratio="fill" sizes="100vw" priority />
+        <div className="bx-cover-text">
+          <h1 id="events-title" className="bx-h1">{s("title")}</h1>
+          <p className="bx-lede">{t("intro")}</p>
+          <a href="#calendrier" className="ed-btn bx-btn-light">{x("openCalendar")}</a>
         </div>
-        {hasVisual("events") && (
-          <div className="ed-col-end-4">
-            <EditorialImage name="events" locale={locale} ratio="4x3" sizes="(max-width: 900px) 100vw, 380px" priority />
-          </div>
-        )}
+        <p className="bx-cover-note">{await visualCaption("events", locale)}</p>
       </section>
+
+      {next && nextText && (
+        <section className="bx-paper bx-wrap bx-sec bx-grid" style={{ alignItems: "end" }} aria-labelledby="h-next">
+          <div className="bx-stack" style={at("1 / span 8")}>
+            <p className="bx-eyebrow">{eventTiming(next) === "ongoing" ? t("ongoing") : x("featured")}</p>
+            <h2 id="h-next" className="bx-h2">{nextText.title}</h2>
+            {nextText.summary && <p className="bx-lede">{nextText.summary}</p>}
+          </div>
+          <div className="bx-stack" style={at("9 / span 4")}>
+            <p className="bx-h3">{formatEventDate(next.starts_at, next.time_zone, loc)}</p>
+            {nextPlace && <p className="bx-body">{nextPlace}</p>}
+            <div className="bx-actions">
+              <Link href={`/evenements/${next.slug}`} className="ed-btn ed-btn-dark">{t("viewDetails")} <Arrow /></Link>
+              {nextLuma && <a href={nextLuma} target="_blank" rel="noopener noreferrer" className="bx-link">{t("registerLuma")} ↗</a>}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div id="calendrier" style={{ paddingTop: "var(--sec)" }} />
 
       {!configured && (
         <section className="ed-wrap" style={{ paddingBottom: "5rem" }}>
@@ -226,6 +254,7 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
           <div className="ed-wrap ed-stack" style={{ gap: "1.25rem" }}>
             <h2 id="h-luma" className="ed-h2">{s("embedTitle")}</h2>
             <p className="text-sm">{s("embedNote")}</p>
+            <a href={embedUrl} target="_blank" rel="noopener noreferrer" className="bx-link" style={{ alignSelf: "flex-start" }}>{x("openLuma")} ↗</a>
             <iframe
               src={embedUrl}
               title={s("embedTitle")}
@@ -238,13 +267,11 @@ export default async function EvenementsPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      <section className="ed-section">
-        <div className="ed-wrap ed-row" style={{ justifyContent: "space-between", paddingTop: "4rem", paddingBottom: "4rem" }}>
-          <div className="ed-stack" style={{ gap: "0.4rem" }}>
-            <p className="ed-h3" style={{ fontSize: "1.75rem" }}>{s("ctaTitle")}</p>
-            <p className="text-sm">{s("ctaText")}</p>
-          </div>
-          <Link href="/#newsletter" className="ed-btn ed-btn-line">{about("ctaNewsletter")}</Link>
+      <section className="bx-wrap bx-sec bx-grid" style={{ alignItems: "end" }} aria-labelledby="events-cta">
+        <h2 id="events-cta" className="bx-h2" style={at("1 / span 7")}>{s("ctaTitle")}</h2>
+        <div className="bx-stack" style={at("8 / span 5")}>
+          <p className="bx-body">{s("ctaText")}</p>
+          <Link href="/#newsletter" className="ed-btn ed-btn-dark">{about("ctaNewsletter")}</Link>
         </div>
       </section>
     </main>

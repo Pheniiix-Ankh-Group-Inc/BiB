@@ -1,3 +1,4 @@
+import "@/app/public.css"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { z } from "zod"
@@ -61,7 +62,8 @@ export default async function StoryPreviewPage({ params, searchParams }: { param
         ))}
         · <Link href={`/admin/en-action/${story.id}`}>Retour à l&apos;édition</Link>
       </p>
-      <StoryDetail story={story} locale={locale} media={media} testimonials={(tData ?? []) as PublicTestimonial[]} />
+      {/* Même charte que la page publique. */}
+      <div className="pub"><StoryDetail story={story} locale={locale} media={media} testimonials={(tData ?? []) as PublicTestimonial[]} /></div>
     </>
   )
 }

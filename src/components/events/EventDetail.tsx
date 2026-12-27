@@ -47,26 +47,30 @@ export async function EventDetail({
 
   return (
     <main>
-      <section className="ed-wrap" style={{ paddingTop: "4rem", paddingBottom: "6rem" }}>
+      <section className="bx-open">
         {backLink && <div style={{ marginBottom: "2rem" }}>{backLink}</div>}
-        <div className="ed-stack" style={{ maxWidth: "52rem", marginBottom: "3rem" }}>
+        <div className="bx-stack" style={{ maxWidth: "72rem" }}>
           <span className={cancelled ? "ed-pill ed-pill-danger" : timing === "ongoing" ? "ed-pill ed-pill-accent" : "ed-pill"} style={{ alignSelf: "flex-start" }}>{status}</span>
-          <h1 className="ed-h1">{tr?.value.title ?? event.slug}</h1>
+          <h1 className="bx-h1 bx-h1-md">{tr?.value.title ?? event.slug}</h1>
           {tr?.isFallback && (
             <p className="ed-muted">{t("translationFallback", { language: LANG_NAMES[tr.shownLocale] ?? tr.shownLocale })}</p>
           )}
           {tr?.value.summary && tx.shownLocale !== "source" && <p className="ed-lede">{tr.value.summary}</p>}
+          <p className="bx-h3">{[formatEventDate(event.starts_at, event.time_zone, loc), event.city].filter(Boolean).join(" · ")}</p>
           {event.source === "luma" && <p className="ed-muted">{s("sourceNote")}</p>}
         </div>
+      </section>
 
+      {imageUrl && (
+        <figure className="bx-wide">
+          {/* eslint-disable-next-line @next/next/no-img-element -- fichier Supabase Storage, dimensions variables */}
+          <img src={imageUrl} alt={coverUrl ? pickLocalized(cover?.alt_text, locale) : ""} fetchPriority="high" />
+        </figure>
+      )}
+
+      <section className="bx-wrap bx-sec">
         <div className="ed-detail">
           <div className="ed-stack" style={{ gap: "2rem" }}>
-            {imageUrl && (
-              <figure className="ed-figure">
-                {/* eslint-disable-next-line @next/next/no-img-element -- fichier Supabase Storage, dimensions variables */}
-                <img src={imageUrl} alt={coverUrl ? pickLocalized(cover?.alt_text, locale) : ""} loading="lazy" />
-              </figure>
-            )}
             {tr?.value.description && <div className="ed-prose" style={{ whiteSpace: "pre-line" }}>{tr.value.description}</div>}
             {(infoUrl || luma_.address.length > 0 || luma_.hosts) && (
               <div className="ed-prose">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { LegalPage } from "@/components/pages/LegalPage"
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -13,37 +13,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default function PrivacyPage() {
   const t = useTranslations("privacy")
 
+  const sections = (["collect", "usage", "sharing", "blockchain", "transfer", "security", "rights", "retention", "links", "changes", "contact"] as const).map((k) => ({ id: k, title: t(`sections.${k}.title`) }))
+
   return (
-    <main>
-      <section className="section">
-        <div className="wrap-sm">
-
-          {/* Header */}
-          <div
-            style={{
-              marginBottom: "4rem",
-              paddingBottom: "2rem",
-              borderBottom: "1px solid var(--border)"
-            }}
-          >
-            <Link href="/" className="label">
-              ← {t("header.back")}
-            </Link>
-
-            <h1 className="heading-md">
-              {t("header.title")}
-            </h1>
-
-            <p className="text-xs" style={{ marginTop: "1rem" }}>
-              {t("header.lastUpdated")}
-            </p>
-          </div>
-
-          {/* Content */}
-          <div className="legal-content">
+    <LegalPage title={t("header.title")} updated={t("header.lastUpdated")} sections={sections}>
 
             {/* 1 */}
-            <div className="legal-section">
+            <section id="collect" className="legal-section">
               <h2 className="legal-heading">{t("sections.collect.title")}</h2>
 
               <p className="text-base">{t("sections.collect.intro")}</p>
@@ -67,10 +43,10 @@ export default function PrivacyPage() {
                 <strong>{t("sections.collect.web3Title")}</strong>{" "}
                 {t("sections.collect.web3")}
               </p>
-            </div>
+            </section>
 
             {/* 2 */}
-            <div className="legal-section">
+            <section id="usage" className="legal-section">
               <h2 className="legal-heading">{t("sections.usage.title")}</h2>
 
               <p className="text-base">{t("sections.usage.intro")}</p>
@@ -82,45 +58,45 @@ export default function PrivacyPage() {
                   • {t(`sections.usage.${key}`)}
                 </p>
               ))}
-            </div>
+            </section>
 
             {/* 3 */}
-            <div className="legal-section">
+            <section id="sharing" className="legal-section">
               <h2 className="legal-heading">{t("sections.sharing.title")}</h2>
 
               <p className="text-base">{t("sections.sharing.p1")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.sharing.p2")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.sharing.p3")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.sharing.p4")}</p>
-            </div>
+            </section>
 
             {/* 4 */}
-            <div className="legal-section">
+            <section id="blockchain" className="legal-section">
               <h2 className="legal-heading">{t("sections.blockchain.title")}</h2>
 
               <p className="text-base">{t("sections.blockchain.p1")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.blockchain.p2")}</p>
-            </div>
+            </section>
 
             {/* 5 */}
-            <div className="legal-section">
+            <section id="transfer" className="legal-section">
               <h2 className="legal-heading">{t("sections.transfer.title")}</h2>
 
               <p className="text-base">{t("sections.transfer.p1")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.transfer.p2")}</p>
-            </div>
+            </section>
 
             {/* 6 */}
-            <div className="legal-section">
+            <section id="security" className="legal-section">
               <h2 className="legal-heading">{t("sections.security.title")}</h2>
 
               <p className="text-base">{t("sections.security.p1")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.security.p2")}</p>
               <p className="text-base" style={{ marginTop: "1rem" }}>{t("sections.security.p3")}</p>
-            </div>
+            </section>
 
             {/* 7 */}
-            <div className="legal-section">
+            <section id="rights" className="legal-section">
               <h2 className="legal-heading">{t("sections.rights.title")}</h2>
 
               <p className="text-base">{t("sections.rights.intro")}</p>
@@ -130,28 +106,28 @@ export default function PrivacyPage() {
                   • {t(`sections.rights.${key}`)}
                 </p>
               ))}
-            </div>
+            </section>
 
             {/* 8 */}
-            <div className="legal-section">
+            <section id="retention" className="legal-section">
               <h2 className="legal-heading">{t("sections.retention.title")}</h2>
               <p className="text-base">{t("sections.retention.p1")}</p>
-            </div>
+            </section>
 
             {/* 9 */}
-            <div className="legal-section">
+            <section id="links" className="legal-section">
               <h2 className="legal-heading">{t("sections.links.title")}</h2>
               <p className="text-base">{t("sections.links.p1")}</p>
-            </div>
+            </section>
 
             {/* 10 */}
-            <div className="legal-section">
+            <section id="changes" className="legal-section">
               <h2 className="legal-heading">{t("sections.changes.title")}</h2>
               <p className="text-base">{t("sections.changes.p1")}</p>
-            </div>
+            </section>
 
             {/* 11 */}
-            <div className="legal-section">
+            <section id="contact" className="legal-section">
               <h2 className="legal-heading">{t("sections.contact.title")}</h2>
 
               <p className="text-base">
@@ -163,12 +139,7 @@ export default function PrivacyPage() {
                   contact@anbachain.org
                 </a>
               </p>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-    </main>
+            </section>
+    </LegalPage>
   )
 }

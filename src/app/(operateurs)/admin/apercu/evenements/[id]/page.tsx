@@ -1,3 +1,4 @@
+import "@/app/public.css"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { z } from "zod"
@@ -37,7 +38,8 @@ export default async function EventPreviewPage({ params, searchParams }: Props) 
         ))}
         · <Link href={`/admin/evenements/${event.id}`}>Retour à l&apos;édition</Link>
       </p>
-      <EventDetail event={event} locale={locale} coverUrl={coverUrl} cover={null} />
+      {/* Même charte que la page publique. */}
+      <div className="pub"><EventDetail event={event} locale={locale} coverUrl={coverUrl} cover={null} /></div>
     </>
   )
 }
